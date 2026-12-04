@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261204l">
+  <link rel="stylesheet" href="css/styles.css?v=20261204m">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -108,8 +108,13 @@
           </form>
 
           <form class="panel calc form" id="calcAlq" novalidate>
-            <div><h2>Actualización de alquiler por índice</h2><p>Con los valores del índice (ICL, IPC, CasaPropia, etc.) al inicio y al final del período.</p></div>
+            <div><h2>Actualización de alquiler por índice</h2><p>Elegí los meses y toma el IPC oficial del INDEC, o cargá a mano otro índice (ICL, CasaPropia, etc.).</p></div>
             <div class="field"><label for="aMonto">Alquiler vigente ($)</label><input class="input" id="aMonto" inputmode="decimal" placeholder="Ej: 450000"></div>
+            <div class="row">
+              <div class="field"><label for="aMesIni">IPC: mes base</label><select class="input" id="aMesIni" disabled><option value="">Cargando…</option></select></div>
+              <div class="field"><label for="aMesFin">IPC: mes final</label><select class="input" id="aMesFin" disabled><option value="">Cargando…</option></select></div>
+            </div>
+            <div class="hint" id="aFuente">Buscando el IPC oficial…</div>
             <div class="row">
               <div class="field"><label for="aIni">Índice al inicio</label><input class="input" id="aIni" inputmode="decimal" placeholder="Ej: 18,52"></div>
               <div class="field"><label for="aFin">Índice al final</label><input class="input" id="aFin" inputmode="decimal" placeholder="Ej: 23,10"></div>
@@ -213,10 +218,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204l"></script>
-<script src="js/icons.js?v=20261204l"></script>
-<script src="js/api.js?v=20261204l"></script>
-<script src="js/admin.js?v=20261204l"></script>
-<script src="js/panel.js?v=20261204l"></script>
+<script src="js/config.js?v=20261204m"></script>
+<script src="js/icons.js?v=20261204m"></script>
+<script src="js/api.js?v=20261204m"></script>
+<script src="js/admin.js?v=20261204m"></script>
+<script src="js/panel.js?v=20261204m"></script>
 </body>
 </html>

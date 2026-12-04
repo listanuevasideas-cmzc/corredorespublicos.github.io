@@ -122,6 +122,32 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   [["#calcHon", hon], ["#calcAlq", alq], ["#calcFechas", fechas]].forEach(([s, fn]) => { const el = $(s); el.addEventListener("input", fn); el.addEventListener("change", fn); el.addEventListener("submit", e => e.preventDefault()); fn(); });
 
+  /* ---------- IPC oficial (INDEC, publicado en datos.gob.ar) ---------- */
+  (async () => {
+    const ini = $("#aMesIni"), fin = $("#aMesFin"), nota = $("#aFuente");
+    const mes = (iso) => { const t = new Date(iso + "T12:00").toLocaleDateString("es-AR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+    try {
+      const r = await fetch("https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&sort=desc&limit=72&format=json");
+      if (!r.ok) throw new Error(r.status);
+      const datos = (await r.json()).data.filter(d => d[1] > 0);
+      if (!datos.length) throw new Error("sin datos");
+      const opciones = datos.map(([f, v]) => `<option value="${Number(v)}">${u.esc(mes(f))}</option>`).join("");
+      ini.innerHTML = '<option value="">Elegir…</option>' + opciones;
+      fin.innerHTML = '<option value="">Elegir…</option>' + opciones;
+      fin.selectedIndex = 1;
+      ini.disabled = fin.disabled = false;
+      nota.innerHTML = `IPC Nacional nivel general (INDEC), base dic. 2016. Último publicado: <b>${u.esc(mes(datos[0][0]))}</b>. <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" rel="noopener">Ver en INDEC</a>. La variación va del cierre del mes base al cierre del mes final.`;
+      const poner = (sel, campo) => { campo.value = sel.value ? sel.value.replace(".", ",") : ""; };
+      const usar = () => { poner(ini, $("#aIni")); poner(fin, $("#aFin")); $("#aPct").value = ""; alq(); };
+      ini.addEventListener("change", usar); fin.addEventListener("change", usar);
+      // Si se escribe a mano (otro índice), los meses dejan de aplicar
+      ["#aIni", "#aFin", "#aPct"].forEach(s => $(s).addEventListener("input", () => { ini.value = fin.value = ""; }));
+    } catch (e) {
+      ini.innerHTML = fin.innerHTML = '<option value="">No disponible</option>';
+      nota.textContent = "No se pudo consultar el IPC oficial. Cargá los índices a mano.";
+    }
+  })();
+
   /* ---------- Consultas ---------- */
   $("#consForm").addEventListener("submit", async (e) => {
     e.preventDefault();
