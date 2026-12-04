@@ -116,13 +116,13 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         if (p.estado !== "aprobado") acciones.push(`<button class="btn sm" data-acc="aprobar" data-id="${p.id}">Aprobar</button>`);
         if (p.estado === "pendiente") acciones.push(`<button class="btn sm ghost" data-acc="rechazar" data-id="${p.id}">Rechazar</button>`);
         if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al Espacio Colegiados ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegiados de Nuevas Ideas:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\nNuevas Ideas`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
-        if (p.estado === "aprobado" && !yo) acciones.push(p.ver_agenda
-          ? `<button class="btn sm ghost" data-acc="quitaragenda" data-id="${p.id}">Quitar agenda</button>`
-          : `<button class="btn sm ghost" data-acc="daragenda" data-id="${p.id}">Dar agenda</button>`);
+        if (p.estado === "aprobado" && p.rol !== "admin") acciones.push(`<select class="input perfil-sel" data-perfil="${p.id}" aria-label="Perfil de ${u.esc(nombre)}">
+          <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Colegiado</option>
+          <option value="colaborador"${p.ver_agenda ? " selected" : ""}>Colaborador</option></select>`);
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
         return `<li class="adm-row">
           <div class="adm-main">
-            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Admin</span>' : ""} ${p.ver_agenda ? '<span class="tag sand">Agenda</span>' : ""} <span class="tag ${cls}">${txt}</span></div>
+            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Administrador</span>' : p.ver_agenda ? '<span class="tag sand">Colaborador</span>' : '<span class="tag">Colegiado</span>'} <span class="tag ${cls}">${txt}</span></div>
             <div class="s">Matrícula <b>${u.esc(p.matricula || "—")}</b> · ${u.esc(p.partido || "—")} · ${u.esc(p.email || "")}${p.telefono ? " · " + u.esc(p.telefono) : ""} · registrado el ${u.fecha(p.creado, { day: "numeric", month: "short", year: "numeric" })}</div>
           </div>
           <div class="adm-acc">${acciones.join("")}</div>
@@ -183,13 +183,10 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const cambiosPerfil = {
       aprobar: [{ estado: "aprobado" }, `${nombreP} aprobado/a. Tocá “Avisar” para mandarle el email.`],
       rechazar: [{ estado: "rechazado" }, `${nombreP} rechazado/a.`],
-      suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`],
-      daragenda: [{ ver_agenda: true }, `${nombreP} ya puede ver la agenda.`],
-      quitaragenda: [{ ver_agenda: false }, `${nombreP} ya no ve la agenda.`]
+      suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`]
     };
     if (cambiosPerfil[acc]) {
       if ((acc === "rechazar" || acc === "suspender") && !confirm(`¿${acc === "rechazar" ? "Rechazar" : "Quitar el acceso a"} ${nombreP}?`)) return;
-      if (acc === "daragenda" && !confirm(`¿Dar acceso a la agenda a ${nombreP}? Va a ver teléfonos y emails de todos los contactos.`)) return;
       b.disabled = true;
       const { error } = await A.setPerfil(id, cambiosPerfil[acc][0]);
       if (fallo(error)) { b.disabled = false; return; }
@@ -225,6 +222,19 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       if (fallo((await A.borrar(tab, Number(id))).error)) return;
       toast("Borrado."); await vistaTabla(tab); refrescar();
     }
+  });
+
+  /* ---------- Perfil: Colegiado o Colaborador (el administrador es único y no se asigna) ---------- */
+  body.addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-perfil]"); if (!sel) return;
+    const p = perfiles.find(x => x.id === sel.dataset.perfil); if (!p) return;
+    const nombre = [p.nombre, p.apellido].filter(Boolean).join(" "), colab = sel.value === "colaborador";
+    if (colab && !confirm(`¿Asignar el perfil Colaborador a ${nombre}? Va a ver teléfonos y emails de todos los contactos de la agenda.`)) { sel.value = "colegiado"; return; }
+    sel.disabled = true;
+    const { error } = await A.setPerfil(p.id, { ver_agenda: colab });
+    if (fallo(error)) { sel.disabled = false; sel.value = colab ? "colegiado" : "colaborador"; return; }
+    toast(`${nombre} ahora es ${colab ? "Colaborador" : "Colegiado"}.`);
+    await contadores(); vistaColegiados();
   });
 
   contadores().then(mostrar);

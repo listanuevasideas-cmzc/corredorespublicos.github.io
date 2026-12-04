@@ -28,7 +28,7 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
 Los administradores ven **Administración** al final del menú del panel. Desde ahí:
 
 - **Colegiados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
-  para el colegiado, dar o quitar la agenda, quitar el acceso.
+  para el colegiado, elegir el perfil (Colegiado o Colaborador), quitar el acceso.
 - **Contactos**: cargar, editar y borrar contactos de la agenda. Los registrados aparecen solos.
 - **Capacitaciones**: fecha, hora, modalidad y link de inscripción (por ejemplo un Google Form).
 - **Mensajes**: lo que llega del formulario de contacto y de “Consultas y denuncias”; responder, marcar leído, borrar.
@@ -48,4 +48,4 @@ Cada mensaje (formulario de contacto y "Consultas y denuncias") se reenvía por 
 Necesita tres secretos en Supabase → Edge Functions → Secrets: `SMTP_USER` (Gmail de la lista),
 `SMTP_PASS` (contraseña de aplicación) y `AVISO_PARA` (quién recibe; varios separados por coma).
 
-Hay un único administrador (lo impone la base). La agenda sólo la ven el administrador y las cuentas a las que les dé el permiso.
+Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un colegiado, ve la agenda de contactos; en la base es `ver_agenda`) y **Colegiado**.

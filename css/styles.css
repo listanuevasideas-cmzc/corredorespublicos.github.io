@@ -338,6 +338,7 @@ textarea.input { min-height: 130px; resize: vertical; }
 .form > .hint { font-size: .8rem; line-height: 1.5; color: var(--muted); margin-top: -8px; }
 .calc .result { margin-top: 0; }
 .result div > b { white-space: nowrap; }
+.adm-acc .perfil-sel { width: auto; padding-top: 6px; padding-bottom: 6px; font-size: .86rem; }
 details.mas summary { cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--accent); }
 details.mas > .form { margin-top: 14px; }
 @media (max-width: 1000px) { .calc-grid { grid-template-columns: 1fr; } }
