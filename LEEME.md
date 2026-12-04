@@ -31,7 +31,7 @@ Los administradores ven **Administración** al final del menú del panel. Desde 
   para el colegiado, elegir el perfil (Colegiado o Colaborador), quitar el acceso.
 - **Contactos**: cargar, editar y borrar contactos de la agenda. En la agenda, el botón “Eliminar” borra los manuales y saca a los registrados (su cuenta sigue). Los registrados aparecen solos.
 - **Colegiados → Editar datos**: corrige nombre, apellido, matrícula, partido y celular (sólo el administrador puede cambiar nombre y matrícula; si es la propia cuenta, el nombre del menú se actualiza al recargar).
-- **Capacitaciones**: título, fecha, hora, modalidad, costo, encabezado e imagen (opcional). Los colegiados aprobados se anotan desde el panel. En cada curso: **Inscriptos** (con planilla para descargar), **Enviarme una prueba**, **Enviar por email** (a todos los aprobados, con botón “Inscribirme”) y **Copiar link** (para WhatsApp).
+- **Capacitaciones**: título, fecha, hora, modalidad, costo, encabezado e imagen (opcional). Los colegiados aprobados se anotan desde el panel. En cada curso: **Inscriptos** (con planilla para descargar, recordatorio por WhatsApp a cada anotado e invitación a quienes todavía no se anotaron), **Enviarme una prueba**, **Enviar por email** (a todos los aprobados, con botón “Inscribirme”) y **Copiar link** (para WhatsApp).
 - **Mensajes**: lo que llega del formulario de contacto y de “Consultas y denuncias”; responder, marcar leído, borrar.
 
 Todo eso también se puede hacer desde Supabase → Table Editor (tablas `perfiles`, `eventos`, `mensajes`).

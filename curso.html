@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscripción a la capacitación · Nuevas Ideas</title>
+  <meta name="robots" content="noindex">
+  <!-- Vista previa que muestran WhatsApp y otras aplicaciones al compartir el link -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nuevas Ideas · Espacio Colegiados">
+  <meta property="og:title" content="Capacitación para colegiados · Inscribite">
+  <meta property="og:description" content="Tocá para ver el curso e inscribirte desde el Espacio Colegiados de Nuevas Ideas.">
+  <meta property="og:image" content="https://listanuevasideas-cmzc.github.io/img/og-curso.jpg">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px 16px">
+  <p><a id="ir" href="panel.html">Continuar a la inscripción</a></p>
+  <script>
+    var c = new URLSearchParams(location.search).get("c");
+    var destino = "panel.html" + (/^\d+$/.test(c || "") ? "?curso=" + c : "");
+    document.getElementById("ir").href = destino;
+    location.replace(destino);
+  </script>
+</body>
+</html>

@@ -453,3 +453,4 @@ details.mas > .form { margin-top: 14px; }
 .curso-volver svg { width: 18px; height: 18px; }
 .curso-mini { display: block; max-width: 200px; max-height: 120px; border-radius: var(--radius-sm); margin-bottom: 8px; }
 .insc-titulo { font-size: 1.2rem; margin: 0 0 12px; }
+.insc-faltan { margin-top: 28px; }

@@ -172,19 +172,39 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   }
 
   /* ---------- Inscriptos a un curso ---------- */
+  // curso.html tiene los datos de vista previa para WhatsApp y de ahí pasa al formulario
+  const linkCurso = (ev) => `${SITIO}curso.html?c=${ev.id}`;
+  const waCurso = (ev, x, recordatorio) => {
+    if (!x.telefono) return '<span class="muted">Sin celular cargado</span>';
+    const cuando = `${u.fecha(ev.fecha, { weekday: "long", day: "numeric", month: "long" })} a las ${u.hora(ev.fecha)} h`;
+    const saludo = `Hola ${x.pila}`.trim() + ".";
+    const texto = recordatorio
+      ? `${saludo} Te recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nDatos del curso:\n${linkCurso(ev)}`
+      : `${saludo} Te invitamos a la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nInscribite acá:\n${linkCurso(ev)}`;
+    return `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(x.telefono)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${recordatorio ? "Enviar recordatorio" : "Invitar por WhatsApp"}</a>`;
+  };
   const datosInscripto = (i) => {
     const p = perfiles.find(x => x.id === i.user_id) || {};
-    return { nombre: [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)", matricula: p.matricula || "", partido: p.partido || "", email: p.email || "", telefono: i.telefono || p.telefono || "", comentario: i.comentario || "", creado: i.creado };
+    return { pila: p.nombre || "", nombre: [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)", matricula: p.matricula || "", partido: p.partido || "", email: p.email || "", telefono: i.telefono || p.telefono || "", comentario: i.comentario || "", creado: i.creado };
   };
   function vistaInscriptos(ev) {
     const lista = inscripciones.filter(i => i.evento_id === ev.id).map(datosInscripto);
+    const futuro = new Date(ev.fecha) > new Date();
+    const anotados = new Set(inscripciones.filter(i => i.evento_id === ev.id).map(i => i.user_id));
+    const faltan = futuro ? perfiles.filter(p => p.estado === "aprobado" && !anotados.has(p.id))
+      .map(p => ({ ...datosInscripto({ user_id: p.id }) })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")) : [];
     body.innerHTML = `
       <div class="toolbar"><button class="btn sm ghost" data-acc="volver">← Capacitaciones</button>${lista.length ? `<button class="btn sm" data-acc="csv" data-id="${ev.id}">Descargar planilla</button>` : ""}</div>
       <h2 class="insc-titulo">${u.esc(ev.titulo)} · ${lista.length} inscripto${lista.length === 1 ? "" : "s"}</h2>
       <div class="panel"><ul class="list adm-list">${lista.map(x => `<li class="adm-row"><div class="adm-main">
         <div class="t">${u.esc(x.nombre)}</div>
         <div class="s">${[x.matricula ? "Matrícula " + x.matricula : "", x.partido, x.email, x.telefono, "se anotó el " + u.fecha(x.creado, { day: "numeric", month: "short" })].filter(Boolean).map(u.esc).join(" · ")}</div>
-        ${x.comentario ? `<p class="adm-msg">${u.esc(x.comentario)}</p>` : ""}</div><div class="adm-acc">${whatsapp(x.telefono)}</div></li>`).join("") || '<li class="empty">Todavía no se anotó nadie.</li>'}</ul></div>`;
+        ${x.comentario ? `<p class="adm-msg">${u.esc(x.comentario)}</p>` : ""}</div><div class="adm-acc">${futuro ? waCurso(ev, x, true) : whatsapp(x.telefono)}</div></li>`).join("") || '<li class="empty">Todavía no se anotó nadie.</li>'}</ul></div>
+      ${faltan.length ? `<h2 class="insc-titulo insc-faltan">Todavía no se anotaron · ${faltan.length}</h2>
+      <div class="panel"><ul class="list adm-list">${faltan.map(x => `<li class="adm-row"><div class="adm-main">
+        <div class="t">${u.esc(x.nombre)}</div>
+        <div class="s">${[x.matricula ? "Matrícula " + x.matricula : "", x.partido, x.telefono].filter(Boolean).map(u.esc).join(" · ")}</div></div>
+        <div class="adm-acc">${waCurso(ev, x, false)}</div></li>`).join("")}</ul></div>` : ""}`;
   }
   function descargarCSV(ev) {
     // Un valor que empieza con = + - @ podría ejecutarse como fórmula en la planilla: se neutraliza
@@ -336,7 +356,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       if (acc === "inscriptos") return vistaInscriptos(ev);
       if (acc === "csv") return descargarCSV(ev);
       if (acc === "copiar") {
-        const link = `${SITIO}panel.html?curso=${ev.id}`;
+        const link = linkCurso(ev);
         try { await navigator.clipboard.writeText(link); toast("Link copiado."); } catch (x) { prompt("Copiá el link:", link); }
         return;
       }
