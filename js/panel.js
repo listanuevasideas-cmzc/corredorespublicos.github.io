@@ -102,7 +102,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("#hRes").innerHTML = line(`Comprador / locatario (${c} %)`, money(hc * (1 + iva), cur)) + line(`Vendedor / locador (${v} %)`, money(hv * (1 + iva), cur)) +
       (iva ? line("IVA incluido", money(t * iva, cur)) : "") + line("Total honorarios", money(t * (1 + iva), cur), "total");
   };
+  const proyectar = () => {
+    const m = num($("#aMonto").value), inf = num($("#pInf").value), cada = +$("#pCada").value, plazo = +$("#pPlazo").value;
+    if (!(m > 0) || isNaN(inf) || inf <= -100) { $("#pRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler vigente y la inflación estimada.</span>'; return; }
+    const [y, mo] = $("#pDesde").value.split("-").map(Number);
+    const cuando = (k) => { if (!y) return `Mes ${k + 1}`; const t = new Date(y, mo - 1 + k, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+    let filas = "", total = 0, valor = m;
+    for (let k = 0; k < plazo; k++) {
+      if (k && k % cada === 0) {
+        valor = m * Math.pow(1 + inf / 100, k);
+        filas += line(`${cuando(k)} (+${((Math.pow(1 + inf / 100, cada) - 1) * 100).toLocaleString("es-AR", { maximumFractionDigits: 2 })} %)`, money(valor));
+      }
+      total += valor;
+    }
+    $("#pRes").innerHTML = line(`${cuando(0)} (actual)`, money(m)) + filas + line(`Total estimado en ${plazo} meses`, money(total), "total");
+  };
   const alq = () => {
+    proyectar();
     const m = num($("#aMonto").value), i = num($("#aIni").value), f = num($("#aFin").value), pDir = num($("#aPct").value);
     const pct = i > 0 && f > 0 ? (f / i - 1) * 100 : pDir;
     if (!(m > 0) || isNaN(pct)) { $("#aRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler y los índices (o la variación).</span>'; return; }
@@ -136,6 +152,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       fin.innerHTML = '<option value="">Elegir…</option>' + opciones;
       fin.selectedIndex = 1;
       ini.disabled = fin.disabled = false;
+      // Inflación sugerida: promedio mensual de los últimos 3 meses publicados
+      if (datos.length > 3 && !$("#pInf").value) {
+        const prom = (Math.pow(datos[0][1] / datos[3][1], 1 / 3) - 1) * 100;
+        $("#pInf").value = prom.toFixed(2).replace(".", ",");
+        $("#pInfNota").textContent = "Sugerida: promedio de los últimos 3 meses del IPC. Se puede cambiar.";
+        proyectar();
+      }
       nota.innerHTML = `IPC Nacional nivel general (INDEC), base dic. 2016. Último publicado: <b>${u.esc(mes(datos[0][0]))}</b>. <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" rel="noopener">Ver en INDEC</a>. La variación va del cierre del mes base al cierre del mes final.`;
       const poner = (sel, campo) => { campo.value = sel.value ? sel.value.replace(".", ",") : ""; };
       const usar = () => { poner(ini, $("#aIni")); poner(fin, $("#aFin")); $("#aPct").value = ""; alq(); };

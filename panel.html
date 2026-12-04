@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261204m">
+  <link rel="stylesheet" href="css/styles.css?v=20261204n">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -121,6 +121,14 @@
             </div>
             <div class="field"><label for="aPct">…o variación directa (%)</label><input class="input" id="aPct" inputmode="decimal" placeholder="Si no tenés los índices"></div>
             <div class="result" id="aRes"></div>
+            <div><h2>Estimación a futuro</h2><p>Proyecta el alquiler vigente con una inflación mensual supuesta. No es el valor que va a regir: eso lo define el índice que se publique.</p></div>
+            <div class="field"><label for="pInf">Inflación mensual estimada (%)</label><input class="input" id="pInf" inputmode="decimal" placeholder="Ej: 2,2"><div class="hint" id="pInfNota">Se puede cambiar.</div></div>
+            <div class="row">
+              <div class="field"><label for="pCada">Ajuste cada</label><select class="input" id="pCada"><option value="1">1 mes</option><option value="2">2 meses</option><option value="3" selected>3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></div>
+              <div class="field"><label for="pPlazo">Proyectar</label><select class="input" id="pPlazo"><option value="6">6 meses</option><option value="12" selected>12 meses</option><option value="24">24 meses</option><option value="36">36 meses</option></select></div>
+            </div>
+            <div class="field"><label for="pDesde">Último ajuste (o inicio del contrato)</label><input class="input" id="pDesde" type="month"></div>
+            <div class="result" id="pRes"></div>
           </form>
 
           <form class="panel calc form" id="calcFechas" novalidate>
@@ -218,10 +226,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204m"></script>
-<script src="js/icons.js?v=20261204m"></script>
-<script src="js/api.js?v=20261204m"></script>
-<script src="js/admin.js?v=20261204m"></script>
-<script src="js/panel.js?v=20261204m"></script>
+<script src="js/config.js?v=20261204n"></script>
+<script src="js/icons.js?v=20261204n"></script>
+<script src="js/api.js?v=20261204n"></script>
+<script src="js/admin.js?v=20261204n"></script>
+<script src="js/panel.js?v=20261204n"></script>
 </body>
 </html>
