@@ -97,17 +97,6 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         { k: "inscripcion", label: "Link de inscripción", tipo: "url", hint: "Por ejemplo un Google Form. Si lo dejás vacío no aparece el botón “Inscribirme”." }
       ],
       fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad || "")}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}</div>`
-    },
-    documentos: {
-      titulo: "Modelos", nuevo: "Nuevo modelo", orden: "categoria", asc: true,
-      campos: [
-        { k: "titulo", label: "Nombre del documento", req: true },
-        { k: "categoria", label: "Categoría", req: true, opciones: ["Compraventa", "Locaciones", "Gestión", "Tasaciones"] },
-        { k: "formato", label: "Formato", def: "DOCX", opciones: ["DOCX", "PDF", "XLSX"] },
-        { k: "url", label: "Link de descarga", tipo: "url", hint: "Subí el archivo a Google Drive, compartilo como “Cualquier persona con el enlace” y pegá el link acá. Sin link se muestra “En revisión”." },
-        { k: "actualizado", label: "Actualizado el", tipo: "date", req: true, def: hoy() }
-      ],
-      fila: (d) => `<div class="t">${u.esc(d.titulo)}</div><div class="s">${u.esc(d.categoria)} · ${u.esc(d.formato || "")} · ${u.url(d.url) ? '<span class="tag ok">Con archivo</span>' : '<span class="tag warn">Sin archivo</span>'}</div>`
     }
   };
 
@@ -221,7 +210,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       toast("Mensaje borrado."); await contadores(); return vistaMensajes();
     }
 
-    // Contenido (novedades / eventos / documentos)
+    // Contenido (novedades / eventos)
     const T = TABLAS[tab]; if (!T) return;
     if (acc === "nuevo" || acc === "editar") {
       const fila = acc === "editar" ? filas.find(f => String(f.id) === id) : null;

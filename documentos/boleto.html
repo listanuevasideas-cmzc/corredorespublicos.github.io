@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boleto de compraventa</title>
+<style>
+  :root { --bg:#e6eaec; --panel:#ffffff; --ink:#1b1f22; --muted:#5b6670; --line:#d3dade; --field:#ffffff; --soft:#f3f6f7; --calc:#e6f1f4; --accent:#0a5670; --on-accent:#ffffff; --alerta:#b42318; --focus:#8fc3d3; --paper:#ffffff; --paper-ink:#111111; --paper-blank:#999999; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121719; --panel:#1a2124; --ink:#e4eaec; --muted:#9aa7ad; --line:#2f3a3f; --field:#11171a; --soft:#202a2e; --calc:#16313a; --accent:#3f9bb8; --on-accent:#081418; --alerta:#ff8a7a; color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#121719; --panel:#1a2124; --ink:#e4eaec; --muted:#9aa7ad; --line:#2f3a3f; --field:#11171a; --soft:#202a2e; --calc:#16313a; --accent:#3f9bb8; --on-accent:#081418; --alerta:#ff8a7a; color-scheme:dark; }
+  /* Números parejos sobre el renglón: Georgia usa números "antiguos" que bajan de la línea, así que los dígitos salen de Charter (Mac/iPhone), Palatino o Book Antiqua (Windows) */
+  @font-face { font-family:"TPDigitos"; font-weight:400; unicode-range:U+0030-0039; src:local("Charter Roman"), local("Charter-Roman"), local("Charter"), local("Palatino Linotype"), local("Palatino"), local("Book Antiqua"), local("Times New Roman"); }
+  @font-face { font-family:"TPDigitos"; font-weight:700; unicode-range:U+0030-0039; src:local("Charter Bold"), local("Charter-Bold"), local("Palatino Linotype Bold"), local("Palatino Bold"), local("Palatino-Bold"), local("Book Antiqua Bold"), local("Times New Roman Bold"); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display:grid; grid-template-columns:390px 1fr; min-height:100vh; }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:16px; overflow:auto; height:100vh; position:sticky; top:0; }
+  aside h1 { font-size:18px; margin:0 0 4px; }
+  aside p.sub { margin:0 0 12px; color:var(--muted); font-size:13px; }
+  .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  button { font:inherit; border:1px solid var(--line); background:var(--soft); color:var(--ink); padding:7px 12px; border-radius:6px; cursor:pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button.prim { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+  fieldset { border:1px solid var(--line); border-radius:8px; padding:10px 12px 12px; margin:0 0 12px; }
+  legend { font-weight:600; padding:0 4px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  label.chk { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:13px; margin-top:10px; }
+  input, select, textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:5px; background:var(--field); color:var(--ink); }
+  textarea { resize:vertical; min-height:56px; }
+  input[type=checkbox] { width:auto; }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+  .tres { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 8px; }
+  .calc { font-size:12.5px; background:var(--calc); border-radius:6px; padding:8px 10px; margin-top:10px; }
+  .calc .alerta { color:var(--alerta); font-weight:600; }
+  .nota { font-size:12px; color:var(--muted); background:var(--soft); border-radius:6px; padding:8px 10px; }
+  .nota li { margin:3px 0; }
+  details.fijos summary { cursor:pointer; font-weight:600; margin-bottom:4px; }
+  details.fijos { border:1px dashed var(--line); border-radius:8px; padding:8px 12px; margin:0 0 12px; }
+  main { padding:24px; overflow:auto; }
+  .hoja { width:210mm; min-height:297mm; margin:0 auto 24px; background:var(--paper); padding:16mm 20mm 20mm; box-shadow:0 2px 10px rgba(0,0,0,.12);
+          font-family:"TPDigitos", Georgia, "Times New Roman", serif; font-variant-numeric:lining-nums; font-size:11pt; line-height:1.55; text-align:justify; color:var(--paper-ink); }
+  .membrete { text-align:center; margin-bottom:6mm; }
+  .membrete img { width:44mm; height:auto; }
+  .hoja h2 { text-align:center; font-size:13.5pt; letter-spacing:.03em; margin:0 0 6mm; text-decoration:underline; }
+  .hoja h4 { font-size:11pt; margin:9mm 0 2mm; text-decoration:underline; break-after:avoid; page-break-after:avoid; }
+  .hoja p { margin:0 0 3mm; }
+  .hoja ul { margin:0 0 3mm; padding-left:7mm; }
+  .hoja li { margin:0 0 1.5mm; }
+  .cl { font-weight:bold; }
+  .hoja p.cl { break-after:avoid; page-break-after:avoid; }
+  .firmas { display:grid; grid-template-columns:1fr 1fr; gap:10mm 14mm; margin:18mm 0 4mm; font-size:10pt; text-align:center; break-inside:avoid; page-break-inside:avoid; }
+  .firmas.una { grid-template-columns:1fr; width:50%; }
+  .firma .linea { border-top:1px solid var(--paper-ink); padding-top:1mm; font-weight:bold; }
+  .firma div { margin:.6mm 0; }
+  .bloque { break-inside:avoid; page-break-inside:avoid; }
+  .blank { color:var(--paper-blank); }
+  .hoja ol.lista { margin:0 0 3mm; padding-left:7mm; }
+  .hoja ol.lista li { margin:0 0 1.5mm; }
+  .docs { display:flex; gap:4px; flex-wrap:wrap; margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .docs a { padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; font-size:13px; }
+  .docs a:hover { color:var(--ink); background:var(--soft); }
+  .docs a[aria-current] { background:var(--calc); color:var(--ink); font-weight:600; }
+  .aviso { font-size:13px; padding:8px 10px; border-radius:6px; margin:0 0 12px; background:var(--calc); color:var(--ink); }
+  .aviso.error { background:var(--soft); color:var(--alerta); border:1px solid var(--alerta); }
+  .caja { border:1px solid var(--accent); border-radius:8px; padding:10px 12px; margin:0 0 12px; background:var(--soft); }
+  .caja textarea { font:12px/1.4 ui-monospace, Menlo, monospace; margin:6px 0; }
+  .caja input[type=file] { margin:6px 0; }
+  .mini { font-size:12px; color:var(--muted); margin:4px 0; }
+  .logoPrev { display:block; max-width:180px; max-height:90px; margin:6px 0; padding:6px; background:#fff; border:1px solid var(--line); border-radius:6px; }
+  .alerta { color:var(--alerta); font-weight:600; }
+  .renglones { margin:0 0 4mm; break-inside:avoid; page-break-inside:avoid; }
+  .renglones .r { display:flex; align-items:flex-end; gap:2mm; height:8mm; }
+  .renglones .lin { flex:1; border-bottom:1px solid var(--paper-blank); }
+  .renglones .cl { white-space:nowrap; line-height:1; }
+  .editable:focus { outline:2px dashed var(--focus); outline-offset:4px; }
+  @media screen and (max-width:900px) {
+    .app { grid-template-columns:1fr; }
+    aside { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); }
+    aside { padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+    main { padding-block:12px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+    .hoja { width:auto; min-height:0; margin:0 0 16px; padding:18px; }
+    .firmas { grid-template-columns:1fr; }
+    .firmas.una { width:100%; }
+  }
+  /* Sin márgenes de página el navegador no imprime su encabezado ni su pie (ruta del archivo, fecha, título).
+     Los márgenes los dan las filas vacías de la tabla, que se repiten en cada hoja. */
+  .imp, .imp > tbody, .imp > tbody > tr, .imp > tbody > tr > td { display:block; }
+  .imp > thead, .imp > tfoot { display:none; }
+  @page { size:A4; margin:0 0 16mm;
+    @bottom-center { content:"Página " counter(page) " de " counter(pages); font-family:Georgia, "Times New Roman", serif; font-size:9pt; color:#444; }
+    @top-left { content:none; } @top-center { content:none; } @top-right { content:none; }
+    @bottom-left { content:none; } @bottom-right { content:none; } }
+  @media print {
+    body { background:#fff; }
+    .blank { color:#000; }
+    .renglones .lin { border-bottom-color:#000; }
+    aside { display:none; }
+    .app { display:block; }
+    main { padding:0; }
+    .hoja { width:auto; min-height:0; margin:0; padding:0; box-shadow:none; }
+    .imp { display:table; width:100%; border-collapse:collapse; }
+    .imp > thead { display:table-header-group; }
+    .imp > tfoot { display:table-footer-group; }
+    .imp > tbody { display:table-row-group; }
+    .imp > tbody > tr, .imp > thead > tr, .imp > tfoot > tr { display:table-row; }
+    .imp td { display:table-cell; padding:0 18mm; border:0; }
+    .esp-sup { height:14mm; }
+    .esp-inf { height:0; }
+    .editable:focus { outline:none; }
+    .blank { color:#000; }
+    .renglones .lin { border-bottom-color:#000; }
+  }
+</style>
+<meta name="robots" content="noindex">
+<style id="niLock">body{visibility:hidden}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js?v=20261204l"></script>
+<script src="../js/api.js?v=20261204l"></script>
+<script>
+/* Sólo para colegiados aprobados */
+(async () => {
+  let u = null; try { u = await window.NI.getUser(); } catch (e) {}
+  if (!u) return location.replace("../acceso.html");
+  if (!u.perfil || u.perfil.estado !== "aprobado") return location.replace("../panel.html");
+  document.getElementById("niLock").remove();
+})();
+</script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <a href="../panel.html#modelos" style="display:inline-block;margin:0 0 10px;font-size:13px;color:var(--accent)">← Volver al panel</a>
+  <nav class="docs" id="menuDocs"></nav>
+  <h1>Boleto de compraventa</h1>
+  <p class="sub">Traé los datos de la reserva, completá los datos del título y el boleto se arma solo. Lo que no completes queda con línea en blanco.</p>
+  <div class="acciones">
+    <button class="prim" id="btnImprimir" onclick="window.print()">Imprimir / PDF</button>
+    <button onclick="copiarTexto(this)">Copiar texto</button>
+    <button onclick="dobleToque(this,'¿Borrar todo? Tocá de nuevo',nuevo)">Nuevo boleto</button>
+  </div>
+  <div class="acciones">
+    <button onclick="traerReservaGuardada()">Traer la reserva de este navegador</button>
+    <button onclick="abrirCaja('importar')">Importar datos</button>
+    <button onclick="exportarDatos('boleto', S.coNombre, S.inmDesc)">Exportar datos</button>
+  </div>
+  <div id="cajaWrap"></div>
+  <div id="logoWrap"></div>
+
+  <fieldset><legend>Lugar y fecha de firma</legend>
+    <div class="dos">
+      <div><label>Ciudad</label><input data-k="lugar"></div>
+      <div><label>Fecha</label><input data-k="fecha" type="date"></div>
+    </div>
+    <label>Ejemplares</label><input data-k="ejemplares" type="number" min="1">
+  </fieldset>
+
+  <fieldset><legend>Vendedor</legend>
+    <label>Nombre y apellido</label><input data-k="veNombre">
+    <div class="tres">
+      <div><label>Documento</label><select data-k="veDocTipo"><option>DNI</option><option>CUIT</option><option>CUIL</option></select></div>
+      <div><label>Número</label><input data-k="veDoc"></div>
+      <div><label>Nacido el</label><input data-k="veNacim" type="date"></div>
+    </div>
+    <div class="dos">
+      <div><label>Nacionalidad</label><input data-k="veNac"></div>
+      <div><label>Estado civil</label><input data-k="veEstado"></div>
+    </div>
+    <label>Domicilio</label><input data-k="veDom">
+    <div class="tres">
+      <div><label>Localidad</label><input data-k="veLoc"></div>
+      <div><label>CP</label><input data-k="veCP"></div>
+      <div><label>Provincia</label><input data-k="veProv"></div>
+    </div>
+    <label>Email</label><input data-k="veEmail" type="email">
+    <label class="chk"><input data-k="veConyuge" type="checkbox"> Firma el cónyuge (asentimiento, art. 470)</label>
+    <div data-si="veConyuge">
+      <div class="dos">
+        <div><label>Cónyuge</label><input data-k="cyNombre"></div>
+        <div><label>DNI</label><input data-k="cyDni"></div>
+      </div>
+      <label>Nupcias</label><select data-k="cyNupcias"><option value="primeras">Primeras</option><option value="segundas">Segundas</option><option value="terceras">Terceras</option></select>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Comprador</legend>
+    <label>Nombre y apellido</label><input data-k="coNombre">
+    <div class="tres">
+      <div><label>Documento</label><select data-k="coDocTipo"><option>DNI</option><option>CUIT</option><option>CUIL</option></select></div>
+      <div><label>Número</label><input data-k="coDoc"></div>
+      <div><label>Nacido el</label><input data-k="coNacim" type="date"></div>
+    </div>
+    <div class="dos">
+      <div><label>Nacionalidad</label><input data-k="coNac"></div>
+      <div><label>Estado civil</label><input data-k="coEstado"></div>
+    </div>
+    <label>Domicilio</label><input data-k="coDom">
+    <div class="tres">
+      <div><label>Localidad</label><input data-k="coLoc"></div>
+      <div><label>CP</label><input data-k="coCP"></div>
+      <div><label>Provincia</label><input data-k="coProv"></div>
+    </div>
+    <label>Email</label><input data-k="coEmail" type="email">
+  </fieldset>
+
+  <fieldset><legend>Inmueble</legend>
+    <label>Ubicación</label><textarea data-k="inmDesc" placeholder="Ej.: calle Cazón 602, piso 8, departamento B, Edificio Torre Delta"></textarea>
+    <div class="tres">
+      <div><label>Localidad</label><input data-k="inmLoc"></div>
+      <div><label>Partido</label><input data-k="inmPartido"></div>
+      <div><label>Provincia</label><input data-k="inmProv"></div>
+    </div>
+    <label>Medidas, superficies, porcentual (opcional)</label><textarea data-k="inmDetalle" placeholder="Ej.: con una superficie cubierta de 85 m², semicubierta de 12 m², porcentual 2,35%"></textarea>
+    <label>Nomenclatura catastral</label>
+    <div class="tres">
+      <div><label>Circ.</label><input data-k="catCirc"></div>
+      <div><label>Sección</label><input data-k="catSecc"></div>
+      <div><label>Manzana</label><input data-k="catMza"></div>
+    </div>
+    <div class="tres">
+      <div><label>Parcela</label><input data-k="catParc"></div>
+      <div><label>U. funcional</label><input data-k="catUF"></div>
+      <div><label>Partida</label><input data-k="partida"></div>
+    </div>
+    <label>Matrícula</label><input data-k="matriculaInm">
+    <label>Título: escritura N°, fecha, escribano y registro</label>
+    <div class="dos">
+      <div><input data-k="tituloEsc" placeholder="N° de escritura"></div>
+      <div><input data-k="tituloFecha" type="date"></div>
+    </div>
+    <div class="dos">
+      <div><input data-k="tituloEscribano" placeholder="Escribano"></div>
+      <div><input data-k="tituloRegistro" placeholder="Registro N°"></div>
+    </div>
+    <label>Se vende con (opcional)</label><input data-k="inmIncluye" placeholder="Ej.: 3 aires acondicionados">
+    <label class="chk"><input data-k="estadoActual" type="checkbox"> En el estado en que se encuentra, que el comprador conoce y acepta</label>
+  </fieldset>
+
+  <fieldset><legend>Precio y pago</legend>
+    <div class="dos">
+      <div><label>Moneda</label><select data-k="moneda"><option value="USD">Dólares</option><option value="ARS">Pesos</option></select></div>
+      <div><label>Precio total</label><input data-k="precio" type="number" min="0" step="0.01"></div>
+    </div>
+    <div class="dos">
+      <div><label>Se paga al firmar el boleto</label><input data-k="pagoBoleto" type="number" min="0" step="0.01"></div>
+      <div><label>Ya entregado en la reserva</label><input data-k="yaEntregado" type="number" min="0" step="0.01"></div>
+    </div>
+    <label>Cómo se paga el saldo</label>
+    <select data-k="medioSaldo"><option value="en efectivo">En efectivo</option><option value="en efectivo y/o mediante transferencia bancaria">Efectivo y/o transferencia</option><option value="mediante transferencia bancaria">Transferencia</option></select>
+    <label>Forma de pago distinta (opcional: reemplaza el texto automático)</label><textarea data-k="formaLibre"></textarea>
+    <div data-igual="moneda=USD">
+      <label class="chk"><input data-k="altBonos" type="checkbox"> Alternativa por bonos si se restringe el dólar</label>
+      <label class="chk"><input data-k="billetes" type="checkbox"> Exigir billetes de USD 100 en buen estado, serie 1996 o posterior</label>
+    </div>
+    <div class="calc" id="calc"></div>
+  </fieldset>
+
+  <fieldset><legend>Escritura y posesión</legend>
+    <div class="dos">
+      <div><label>Escriturar a más tardar el</label><input data-k="escrituraFecha" type="date"></div>
+      <div><label>…o dentro de (días)</label><input data-k="escrituraDias" type="number" min="1"></div>
+    </div>
+    <div class="dos">
+      <div><label>Escribano lo designa</label><select data-k="escDesigna"><option value="COMPRADOR">El comprador</option><option value="VENDEDOR">El vendedor</option></select></div>
+      <div><label>Escribano</label><input data-k="escNombre"></div>
+    </div>
+    <div class="dos">
+      <div><label>Teléfono</label><input data-k="escTel"></div>
+      <div><label>Email</label><input data-k="escMail" type="email"></div>
+    </div>
+    <label>Posesión</label>
+    <select data-k="posesion"><option value="escritura">Se entrega al escriturar</option><option value="boleto">Se entrega al firmar el boleto</option></select>
+    <label>Informe de dominio (N° y fecha, opcional)</label><input data-k="infDominio">
+    <label>Informe de inhibición (N° y fecha, opcional)</label><input data-k="infInhib">
+    <label>Gastos: aclaración extra (opcional)</label><textarea data-k="gastosExtra" placeholder="Ej.: El impuesto de sellos se abona en partes iguales."></textarea>
+  </fieldset>
+
+  <fieldset><legend>Incumplimiento</legend>
+    <label>Multa por cada día de demora (monto, opcional)</label><input data-k="multaDiaria" type="number" min="0" step="0.01">
+  </fieldset>
+
+  <fieldset><legend>Cierre</legend>
+    <label>Tribunales de</label><input data-k="jurisdiccion">
+    <label class="chk"><input data-k="intervieneCorredor" type="checkbox"> Incluir la intervención y honorarios del corredor</label>
+    <div data-si="intervieneCorredor">
+      <label>Inmobiliaria</label><input data-k="inmobiliaria">
+      <div class="dos">
+        <div><label>Corredor</label><input data-k="corredor"></div>
+        <div><label>Matrícula</label><input data-k="matricula" list="matriculas"><datalist id="matriculas"></datalist></div>
+      </div>
+      <div class="dos">
+        <div><label>Honorarios comprador (% + IVA)</label><input data-k="honCo" type="number" min="0" step="0.01"></div>
+        <div><label>Honorarios vendedor (% + IVA)</label><input data-k="honVe" type="number" min="0" step="0.01" placeholder="vacío = según autorización"></div>
+      </div>
+    </div>
+    <label>Cláusulas particulares (una por párrafo)</label><textarea data-k="adicionales" style="min-height:80px"></textarea>
+  </fieldset>
+
+  <div class="nota"><b>Para tener en cuenta</b>
+    <ul>
+      <li>"Traer la reserva de este navegador" usa la última reserva cargada en esta compu. Si la hiciste en otro lado, exportala allá e importá el archivo acá.</li>
+      <li>Los datos del título (escritura, matrícula, nomenclatura) los tenés en la copia de la escritura del vendedor o en el informe de dominio.</li>
+      <li>Hacelo revisar por el escribano antes de firmar.</li>
+    </ul>
+  </div>
+</aside>
+<main><table class="imp"><thead><tr><td><div class="esp-sup"></div></td></tr></thead><tbody><tr><td><div class="hoja editable" id="doc" contenteditable="true" spellcheck="false"></div></td></tr></tbody><tfoot><tr><td><div class="esp-inf"></div></td></tr></tfoot></table></main>
+</div>
+
+<script>
+/* ===== Funciones compartidas por reserva, contrato de alquiler y boleto ===== */
+function hoy(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+/* números a letras */
+const U=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const DEC=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+const CEN=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+function m1000(n){ if(n===100) return 'cien'; const h=Math.floor(n/100), r=n%100; const rs = r<30?U[r]:DEC[Math.floor(r/10)]+(r%10?' y '+U[r%10]:''); return [CEN[h],rs].filter(Boolean).join(' '); }
+function apoc(s){ return s.replace(/veintiuno$/,'veintiún').replace(/uno$/,'un'); }
+function m1e6(n){ const t=Math.floor(n/1000), r=n%1000; let s=''; if(t===1) s='mil'; else if(t>1) s=apoc(m1000(t))+' mil'; return [s,m1000(r)].filter(Boolean).join(' '); }
+function letras(n){ if(n===0) return 'cero'; const m=Math.floor(n/1e6), r=n%1e6; let s=''; if(m===1) s='un millón'; else if(m>1) s=apoc(m1e6(m))+' millones'; return [s,m1e6(r)].filter(Boolean).join(' '); }
+function num(v){ const c=Math.round(v*100)%100; return (+v).toLocaleString('es-AR',{minimumFractionDigits:c?2:0, maximumFractionDigits:2}); }
+function pct(v){ return (+v).toLocaleString('es-AR',{maximumFractionDigits:2}); }
+function sigla(m){ return m==='USD'?'U$S':'$'; }
+function nomMoneda(m){ return m==='USD'?'DÓLARES ESTADOUNIDENSES':'PESOS'; }
+function monto(v, m){
+  if (v===''||v==null||isNaN(+v)) return `${nomMoneda(m)} ${B(30)} (${sigla(m)} ${B(10)}.-)`;
+  const c=Math.round(+v*100), ent=Math.floor(c/100), cent=c%100;
+  return `<b>${nomMoneda(m)} ${apoc(letras(ent)).toUpperCase()}${cent?' CON '+String(cent).padStart(2,'0')+'/100':''} (${sigla(m)} ${num(v)}.-)</b>`;
+}
+function plata(v, m){ return sigla(m)+' '+num(v); }
+const NUMF=['cero','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince'];
+function nl(n){ n=parseInt(n); if(!n&&n!==0) return B(4); return (n<=15?NUMF[n]:apoc(letras(n)))+' ('+n+')'; }
+function nlU(n){ n=parseInt(n); if(!n&&n!==0) return B(4); return (n<=15?NUMF[n]:apoc(letras(n))).toUpperCase()+' ('+n+')'; }
+
+/* fechas */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function aFecha(iso){ const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d); }
+function fechaSimple(dt){ return (dt.getDate()===1?'1º':dt.getDate())+' de '+MESES[dt.getMonth()]+' de '+dt.getFullYear(); }
+function fechaLarga(dt){ return DIAS[dt.getDay()]+' '+dt.getDate()+' de '+MESES[dt.getMonth()]+' de '+dt.getFullYear(); }
+function fechaFirma(iso){ if(!iso) return `a los ${B(4)} días del mes de ${B(14)} de 20${B(3)}`; const dt=aFecha(iso); return (dt.getDate()===1?'el primer día':'a los '+dt.getDate()+' días')+' del mes de '+MESES[dt.getMonth()]+' de '+dt.getFullYear(); }
+function finPlazo(inicio, meses){ if(!inicio||!meses) return null; const [y,m,d]=inicio.split('-').map(Number); return new Date(y, m-1+parseInt(meses), d-1); }
+function fechaISO(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
+
+/* texto */
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const B = (largo=22) => '<span class="blank">'+'_'.repeat(largo)+'</span>';
+function lleno(k){ return S[k]!=null && String(S[k]).trim()!==''; }
+function v(k, largo){ return lleno(k) ? '<b>'+esc(String(S[k]).trim()).replace(/\n/g,', ')+'</b>' : B(largo); }
+function lista(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' y '+a[a.length-1]; }
+function parrafos(t){ return String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean); }
+const ORDF=['PRIMERA','SEGUNDA','TERCERA','CUARTA','QUINTA','SEXTA','SÉPTIMA','OCTAVA','NOVENA','DÉCIMA','UNDÉCIMA','DUODÉCIMA','DECIMOTERCERA','DECIMOCUARTA','DECIMOQUINTA','DECIMOSEXTA','DECIMOSÉPTIMA','DECIMOCTAVA','DECIMONOVENA','VIGÉSIMA','VIGÉSIMA PRIMERA','VIGÉSIMA SEGUNDA','VIGÉSIMA TERCERA','VIGÉSIMA CUARTA','VIGÉSIMA QUINTA','VIGÉSIMA SEXTA','VIGÉSIMA SÉPTIMA','VIGÉSIMA OCTAVA','VIGÉSIMA NOVENA','TRIGÉSIMA'];
+const AJUSTE={1:'mensual',2:'bimestral',3:'trimestral',4:'cuatrimestral',6:'semestral',12:'anual'};
+function mesesAjuste(aj, plazo){ const r=[]; aj=parseInt(aj)||0; plazo=parseInt(plazo)||0; if(aj) for(let k=1+aj;k<=plazo;k+=aj) r.push(k); return r; }
+
+/* ===DATOS=== */
+const CLAVE_RESERVA = 'tpl-reserva-v1';
+function leerLS(k){ try { return JSON.parse(localStorage.getItem(k)||'null'); } catch(e){ return null; } }
+/* Respaldo en window.name: viaja con la pestaña al pasar de un documento a otro,
+   aunque el navegador no comparta lo guardado entre archivos de la misma carpeta. */
+function paquete(){ try { const b=JSON.parse(window.name||'null'); if (b && b.turdera===1) { b.docs=b.docs||{}; return b; } } catch(e){} return {turdera:1, docs:{}}; }
+function guardarPaquete(k,v){ const b=paquete(); b.docs[k]=v; try { window.name=JSON.stringify(b); } catch(e){} }
+function guardarLS(k,v){
+  if (v && typeof v==='object') v._editado = Date.now();
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){}
+  guardarPaquete(k,v);
+}
+function leerReciente(k){ const a=leerLS(k), b=paquete().docs[k]; if (!a) return b||null; if (!b) return a; return (b._editado||0)>(a._editado||0) ? b : a; }
+
+/* Logo: fijo en la versión de Turdera; en el template se carga desde el panel o se toma de logo.png en la carpeta */
+const CLAVE_LOGO = 'tpl-logo-v1';
+let LOGO_CARPETA = '';
+function leerLogo(){ let x=''; try { x = localStorage.getItem(CLAVE_LOGO)||''; } catch(e){} return x || paquete().docs[CLAVE_LOGO] || ''; }
+function logoSrc(){ return LOGO || leerLogo() || LOGO_CARPETA; }
+function cargarLogo(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ const im=new Image(); im.onload=()=>{
+    const k=Math.min(1, 800/im.width, 400/im.height), c=document.createElement('canvas');
+    c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const url=c.toDataURL('image/png');
+    try { localStorage.setItem(CLAVE_LOGO, url); } catch(e){}
+    guardarPaquete(CLAVE_LOGO, url); input.value=''; panelLogo(); render();
+    avisar('Logo cargado. Aparece en la reserva, el contrato y el boleto.');
+  }; im.onerror=()=>avisar('No se pudo leer esa imagen. Probá con un PNG o JPG.', 'error'); im.src=r.result; };
+  r.readAsDataURL(f);
+}
+function quitarLogo(){ try { localStorage.removeItem(CLAVE_LOGO); } catch(e){} guardarPaquete(CLAVE_LOGO,''); panelLogo(); render(); avisar('Logo quitado.'); }
+function panelLogo(){
+  const w=document.getElementById('logoWrap'); if(!w) return;
+  if (LOGO) { w.hidden=true; return; }
+  const src=leerLogo();
+  w.innerHTML = `<fieldset><legend>Logo de la inmobiliaria</legend>
+    ${src ? `<img src="${src}" alt="Logo cargado" class="logoPrev">` : `<p class="mini">${LOGO_CARPETA ? 'Se está usando el archivo '+LOGO_CARPETA+' de esta carpeta.' : 'Sin logo. Elegí una imagen (PNG o JPG) y aparece arriba de los documentos.'}</p>`}
+    <input type="file" accept="image/*" onchange="cargarLogo(this)" aria-label="Elegir logo">
+    ${src ? '<div class="acciones"><button type="button" onclick="quitarLogo()">Quitar logo</button></div>' : ''}
+  </fieldset>`;
+}
+function buscarLogoCarpeta(){
+  if (LOGO) return;
+  const prueba = (lista) => { if (!lista.length) return; const im=new Image(); im.onload=()=>{ LOGO_CARPETA=lista[0]; panelLogo(); render(); }; im.onerror=()=>prueba(lista.slice(1)); im.src=lista[0]; };
+  prueba(['logo.png','logo.jpg','logo.jpeg']);
+}
+/* avisos dentro de la página (el visor no muestra alert ni confirm) */
+function avisar(txt, tipo){ const a=document.getElementById('aviso'); if(!a) return; a.textContent=txt; a.className='aviso '+(tipo||'ok'); a.hidden=false; clearTimeout(avisar.t); avisar.t=setTimeout(()=>a.hidden=true, 6000); }
+function dobleToque(btn, texto, accion){
+  if (btn.dataset.armado){ clearTimeout(+btn.dataset.armado); delete btn.dataset.armado; btn.textContent=btn.dataset.orig; accion(); return; }
+  btn.dataset.orig = btn.textContent; btn.textContent = texto;
+  btn.dataset.armado = setTimeout(()=>{ delete btn.dataset.armado; btn.textContent=btn.dataset.orig; }, 4000);
+}
+const EN_MARCO = (()=>{ try { return window.self !== window.top; } catch(e){ return true; } })();
+
+/* exportar / importar */
+function nombreArchivo(origen, quien, donde){
+  const limpiar = s => String(s||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+  return [ {reserva:'Reserva', contrato:'Contrato alquiler', boleto:'Boleto'}[origen], limpiar(quien), limpiar(donde).slice(0,40), hoy() ].filter(Boolean).join(' - ');
+}
+function exportarDatos(origen, quien, donde){
+  const paquete = { formato:'turdera-documento', origen, version:1, exportado:new Date().toISOString(), datos:S };
+  const json = JSON.stringify(paquete, null, 2), nombre = nombreArchivo(origen, quien, donde)+'.json';
+  if (!EN_MARCO) {
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    avisar('Se descargó "'+nombre+'". Guardalo en la carpeta de la operación.');
+  } else abrirCaja('exportar', json);
+}
+function abrirCaja(modo, json){
+  const c=document.getElementById('caja'); c.hidden=false;
+  document.getElementById('cajaExportar').hidden = modo!=='exportar';
+  document.getElementById('cajaImportar').hidden = modo!=='importar';
+  if (modo==='exportar') document.getElementById('txtExportar').value=json;
+  else { document.getElementById('txtImportar').value=''; document.getElementById('archImportar').value=''; }
+}
+function cerrarCaja(){ document.getElementById('caja').hidden=true; }
+async function copiarExport(btn){
+  const t=document.getElementById('txtExportar');
+  try { await navigator.clipboard.writeText(t.value); btn.textContent='Copiado'; }
+  catch(e){ t.focus(); t.select(); btn.textContent='Seleccionado: copialo'; }
+  setTimeout(()=>btn.textContent='Copiar datos',2500);
+}
+function leerArchivo(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ document.getElementById('txtImportar').value=r.result; }; r.readAsText(f);
+}
+function cargarImport(){
+  let p; try { p = JSON.parse(document.getElementById('txtImportar').value); } catch(e){ avisar('Eso no son datos válidos. Elegí el archivo .json que exportaste o pegá el texto completo.', 'error'); return; }
+  if (!p || p.formato!=='turdera-documento' || !p.datos) { avisar('Esos datos no vienen de una reserva, contrato o boleto de este sistema.', 'error'); return; }
+  cerrarCaja(); recibirDatos(p.origen, p.datos);
+}
+function traerReservaGuardada(){
+  const r = leerReciente(CLAVE_RESERVA);
+  if (!r) { avisar('No hay ninguna reserva guardada en este navegador. Exportala desde la reserva e importá el archivo.', 'error'); return; }
+  recibirDatos('reserva', r);
+  if (r._editado) { S._reservaImportada = r._editado; guardarLS(CLAVE, S); }
+}
+/* Al abrir el contrato o el boleto, toma sola la última reserva si cambió desde la última vez */
+function autoTraerReserva(doc){
+  const r = leerReciente(CLAVE_RESERVA);
+  if (!r || !r._editado || S._reservaImportada===r._editado) return;
+  if (!(r.ofNombre||r.prNombre||r.inmDesc)) return;
+  if ((doc==='contrato') !== (r.tipo==='alquiler')) return;
+  const actual = doc==='contrato' ? S.ltNombre : S.coNombre;
+  if (actual && r.ofNombre && actual.trim()!==String(r.ofNombre).trim()) {
+    const fijos={}; ['inmobiliaria','corredor','matricula'].forEach(k=>{ if (k in S) fijos[k]=S[k]; });
+    S = Object.assign({}, DEFAULTS, fijos, {fecha:hoy()});
+  }
+  recibirDatos('reserva', r);
+  S._reservaImportada = r._editado; guardarLS(CLAVE, S);
+}
+
+/* HTML compartido del panel: menú, botones de datos y caja de importar/exportar */
+function htmlComun(actual){
+  const docs=[['reserva.html','Reserva','reserva'],['contrato-alquiler.html','Contrato de alquiler','contrato'],['boleto.html','Boleto','boleto']];
+  document.getElementById('menuDocs').innerHTML = docs.map(d=>`<a href="${d[0]}"${d[2]===actual?' aria-current="page"':''}>${d[1]}</a>`).join('');
+  document.getElementById('cajaWrap').innerHTML = `
+  <div id="aviso" class="aviso" hidden></div>
+  <div id="caja" class="caja" hidden>
+    <div id="cajaExportar">
+      <b>Datos exportados</b>
+      <p class="mini">Desde esta página no se pueden descargar archivos. Copiá este texto y guardalo, o pegalo después en "Importar datos".</p>
+      <textarea id="txtExportar" readonly rows="6"></textarea>
+      <div class="acciones"><button type="button" class="prim" onclick="copiarExport(this)">Copiar datos</button><button type="button" onclick="cerrarCaja()">Cerrar</button></div>
+    </div>
+    <div id="cajaImportar">
+      <b>Importar datos</b>
+      <p class="mini">Elegí el archivo .json que exportaste, o pegá el texto de los datos.</p>
+      <input id="archImportar" type="file" accept=".json,application/json" onchange="leerArchivo(this)">
+      <textarea id="txtImportar" rows="5" placeholder="…o pegá acá los datos"></textarea>
+      <div class="acciones"><button type="button" class="prim" onclick="cargarImport()">Cargar</button><button type="button" onclick="cerrarCaja()">Cancelar</button></div>
+    </div>
+  </div>`;
+  if (EN_MARCO) { const b=document.getElementById('btnImprimir'); if (b) b.hidden=true; }
+  panelLogo(); buscarLogoCarpeta();
+}
+async function copiarTexto(btn){
+  const d=document.getElementById('doc');
+  const html=d.innerHTML.replace(/<div class="membrete">[\s\S]*?<\/div>/,''), txt=d.innerText;
+  try {
+    if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);
+    else await navigator.clipboard.writeText(txt);
+    btn.textContent='Copiado';
+  } catch(e) {
+    try { await navigator.clipboard.writeText(txt); btn.textContent='Copiado'; }
+    catch(e2) { const r=document.createRange(); r.selectNodeContents(d); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent='Texto seleccionado: copialo'; }
+  }
+  setTimeout(()=>btn.textContent='Copiar texto',2500);
+}
+
+/* formulario genérico */
+function llenarForm(){
+  document.querySelectorAll('[data-k]').forEach(el => { const k=el.dataset.k; if(el.type==='checkbox') el.checked=!!S[k]; else el.value = S[k]==null?'':S[k]; });
+}
+function conectarForm(){
+  document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
+    S[el.dataset.k] = el.type==='checkbox' ? el.checked : el.value; guardarLS(CLAVE, S); render();
+  }));
+}
+function mostrarCondicionales(){
+  document.querySelectorAll('[data-si]').forEach(el => { const k=el.dataset.si, neg=k.startsWith('!'); const val=S[k.replace('!','')]; el.style.display = (neg?!val:!!val) ? '' : 'none'; });
+  document.querySelectorAll('[data-igual]').forEach(el => { const [k,vals]=el.dataset.igual.split('='); el.style.display = vals.split(',').includes(String(S[k])) ? '' : 'none'; });
+}
+
+
+const LOGO = '';
+const CLAVE = 'tpl-boleto-v1';
+const DEFAULTS = {
+  lugar:'', fecha:hoy(), ejemplares:3,
+  veNombre:'', veDocTipo:'DNI', veDoc:'', veNacim:'', veNac:'', veEstado:'', veDom:'', veLoc:'', veCP:'', veProv:'Buenos Aires', veEmail:'',
+  veConyuge:false, cyNombre:'', cyDni:'', cyNupcias:'primeras',
+  coNombre:'', coDocTipo:'DNI', coDoc:'', coNacim:'', coNac:'', coEstado:'', coDom:'', coLoc:'', coCP:'', coProv:'Buenos Aires', coEmail:'',
+  inmDesc:'', inmLoc:'', inmPartido:'', inmProv:'Buenos Aires', inmDetalle:'',
+  catCirc:'', catSecc:'', catMza:'', catParc:'', catUF:'', partida:'', matriculaInm:'', tituloEsc:'', tituloFecha:'', tituloEscribano:'', tituloRegistro:'',
+  inmIncluye:'', estadoActual:false,
+  moneda:'USD', precio:'', pagoBoleto:'', yaEntregado:'', medioSaldo:'en efectivo', formaLibre:'', altBonos:true, billetes:false,
+  escrituraFecha:'', escrituraDias:30, escDesigna:'COMPRADOR', escNombre:'', escTel:'', escMail:'', posesion:'escritura', infDominio:'', infInhib:'', gastosExtra:'',
+  multaDiaria:'', jurisdiccion:'San Isidro', intervieneCorredor:true, inmobiliaria:'', corredor:'', matricula:'', honCo:4, honVe:'', adicionales:''
+};
+let S = Object.assign({}, DEFAULTS, leerReciente(CLAVE)||{});
+function nuevo(){ S = Object.assign({}, DEFAULTS, {fecha:hoy()}); guardarLS(CLAVE,S); llenarForm(); render(); avisar('Boleto en blanco.'); }
+
+function recibirDatos(origen, d){
+  if (origen==='boleto') { S = Object.assign({}, DEFAULTS, d); }
+  else if (origen==='reserva') {
+    if (d.tipo==='alquiler') { avisar('Esa reserva es de alquiler. Usala en el contrato de alquiler.', 'error'); return; }
+    const entregado = (+d.reserva||0) + (d.refuerzo ? (+d.refMonto||0) : 0);
+    const m = {
+      lugar:d.lugar, coNombre:d.ofNombre, coDoc:d.ofDni, coDom:d.ofDom, coLoc:d.ofLoc, coCP:d.ofCP, coProv:d.ofProv, coEmail:d.ofEmail,
+      veNombre:d.prNombre, veDoc:d.prDni, veEstado:d.prEstado, veDom:d.prDom, veLoc:d.prLoc, veCP:d.prCP, veProv:d.prProv,
+      veConyuge:!!d.conyuge, cyNombre:d.cyNombre, cyDni:d.cyDni,
+      inmDesc:d.inmDesc, inmLoc:d.inmLoc, inmPartido:d.inmPartido, inmProv:d.inmProv, inmIncluye:d.inmIncluye, estadoActual:!!d.estadoActual,
+      moneda:d.moneda, precio:d.precio, pagoBoleto: d.tipo==='boleto' ? d.boletoMonto : '', yaEntregado: entregado||'',
+      medioSaldo:d.medioSaldo, altBonos:d.altBonos, billetes:d.billetes, escrituraDias: d.tipo==='boleto' ? d.escrituraDias : d.firmaDias,
+      escDesigna: d.escDesigna==='OFERENTE'?'COMPRADOR':'VENDEDOR', escNombre:d.escNombre,
+      jurisdiccion:d.jurisdiccion, corredor:d.corredor, matricula:d.matricula, honCo:d.honOf, honVe:d.honProp, intervieneCorredor:true
+    };
+    Object.keys(m).forEach(k => { if (m[k]!==undefined && m[k]!==null && m[k]!=='') S[k]=m[k]; });
+  } else { avisar('Esos datos son de un contrato de alquiler, no sirven para un boleto.', 'error'); return; }
+  guardarLS(CLAVE,S); llenarForm(); render();
+  avisar(origen==='reserva' ? 'Listo: se cargaron los datos de la reserva de '+(d.ofNombre||'el comprador')+'. Completá los datos del título.' : 'Boleto cargado.');
+}
+
+function render(){
+  const mo=S.moneda, usd=mo==='USD', cl=[];
+  const precio=+S.precio||0, hayPrecio=lleno('precio')&&precio>0, pb=+S.pagoBoleto||0, saldo=precio-pb;
+  const persona=(p, rol)=>`${v(p+'Nombre',30)}${lleno(p+'Nac')?', de nacionalidad '+esc(S[p+'Nac']):''}, ${esc(S[p+'DocTipo'])} N° ${v(p+'Doc',14)}${S[p+'Nacim']?', nacido el '+fechaSimple(aFecha(S[p+'Nacim'])):''}${lleno(p+'Estado')?', de estado civil '+esc(S[p+'Estado']):''}, con domicilio en ${v(p+'Dom',28)}, localidad de ${v(p+'Loc',16)}${lleno(p+'CP')?' (CP '+esc(S[p+'CP'])+')':''}, Provincia de ${v(p+'Prov',14)}${lleno(p+'Email')?', y domicilio electrónico <b>'+esc(S[p+'Email'])+'</b>':''}, en adelante <b>“${rol}”</b>`;
+
+  let html = `${logoSrc()?`<div class="membrete"><img src="${logoSrc()}" alt="Logo"></div>`:''}
+  <h2>BOLETO DE COMPRAVENTA</h2>
+  <p>Entre ${persona('ve','EL VENDEDOR')}, por una parte; y por la otra ${persona('co','EL COMPRADOR')}; convienen en celebrar el presente boleto de compraventa, sujeto a las siguientes cláusulas y condiciones:</p>`;
+
+  // OBJETO
+  const cat = `Circunscripción ${v('catCirc',4)}, Sección ${v('catSecc',4)}, Manzana ${v('catMza',4)}, Parcela ${v('catParc',4)}${lleno('catUF')?', Unidad Funcional '+v('catUF'):''}`;
+  const titulo = `escritura N° ${v('tituloEsc',6)} de fecha ${S.tituloFecha?'<b>'+fechaSimple(aFecha(S.tituloFecha))+'</b>':B(16)}, pasada ante el escribano ${v('tituloEscribano',24)}${lleno('tituloRegistro')?', titular del Registro N° '+v('tituloRegistro'):''}`;
+  cl.push(['OBJETO', `<p>EL VENDEDOR vende a EL COMPRADOR, y éste adquiere, el inmueble ubicado en ${v('inmDesc',34)}, localidad de ${v('inmLoc',16)}, partido de ${v('inmPartido',16)}, Provincia de ${v('inmProv',14)}${lleno('inmDetalle')?', '+esc(S.inmDetalle.trim()).replace(/\n/g,', '):''} (en adelante, “EL INMUEBLE”). Nomenclatura catastral: ${cat}. Partida inmobiliaria N° ${v('partida',12)}. Matrícula N° ${v('matriculaInm',12)}.</p>
+  <p>Le corresponde a EL VENDEDOR por ${titulo}. La venta comprende todo lo edificado, clavado, plantado y adherido al suelo${lleno('inmIncluye')?', y además '+esc(S.inmIncluye.trim()):''}.</p>`]);
+
+  // PRECIO
+  let p = `<p>El precio total, único y definitivo de la compraventa se fija en la suma de ${hayPrecio?monto(precio,mo):monto('',mo)}, pagadero de la siguiente forma:</p>`;
+  if (lleno('formaLibre')) p += parrafos(S.formaLibre).map(x=>`<p>${esc(x)}</p>`).join('');
+  else {
+    const ya = +S.yaEntregado||0;
+    p += `<ol class="lista" style="list-style:lower-alpha">
+      <li>La suma de ${lleno('pagoBoleto')?monto(pb,mo):monto('',mo)} en este acto, a cuenta de precio y como principio de ejecución, sirviendo el presente de suficiente recibo y carta de pago${ya>0?'. Dicha suma incluye '+monto(ya,mo)+' entregados anteriormente en concepto de reserva, que se imputan a cuenta de precio':''}.</li>
+      <li>El saldo, o sea la suma de ${hayPrecio&&lleno('pagoBoleto')?monto(saldo,mo):monto('',mo)}, ${esc(S.medioSaldo)}, en el acto de la escritura traslativa de dominio${S.posesion==='escritura'?' y entrega de la posesión':''}.</li>
+    </ol>`;
+  }
+  cl.push(['PRECIO Y FORMA DE PAGO', p]);
+
+  // MONEDA
+  if (usd) cl.push(['MONEDA DE PAGO', `<p>Habida cuenta que constituye una condición esencial el pago del precio en dólares billete estadounidenses, EL COMPRADOR sólo se liberará entregando la moneda pactada (arts. 765 y 766 del CCyCN, según DNU 70/2023), declarando poseer la cantidad de dólares necesaria para cancelar el saldo, y renuncia a invocar la teoría de la imprevisión (art. 1091 CCyCN).${S.altBonos?' No obstante, si existiera una restricción jurídica a la libre adquisición o entrega de dólares billete, el saldo adeudado se abonará con la cantidad de pesos suficiente para adquirir en el mercado local títulos o bonos que coticen en el exterior, a elección de EL VENDEDOR, que vendidos en el mercado de Montevideo (República Oriental del Uruguay) o de Nueva York (Estados Unidos de América) permitan obtener la misma cantidad de dólares adeudada, neta de gastos, impuestos y comisiones.':''}${S.billetes?' Los pagos en efectivo se realizarán en billetes en buen estado, sin roturas, escrituras ni marcas, de denominación USD 100 y de serie emitida a partir del año 1996.':''}</p>`]);
+
+  // POSESIÓN
+  cl.push(['POSESIÓN', S.posesion==='boleto'
+    ? `<p>En este acto EL VENDEDOR entrega a EL COMPRADOR la posesión de EL INMUEBLE, totalmente desocupado y libre de ocupantes, inquilinos o intrusos${S.estadoActual?', en el estado en que se encuentra, que EL COMPRADOR declara conocer y aceptar':''}, sirviendo el presente de suficiente constancia. Desde hoy son a cargo de EL COMPRADOR los impuestos, tasas, servicios y expensas de EL INMUEBLE.</p>`
+    : `<p>La posesión de EL INMUEBLE, totalmente desocupado y libre de ocupantes, inquilinos, simples tenedores o intrusos, se entregará a EL COMPRADOR en el acto de la escritura${S.estadoActual?', en el estado en que se encuentra, que EL COMPRADOR declara conocer y aceptar':''}. Con anterioridad, EL COMPRADOR podrá constatar el estado del inmueble, previa coordinación con EL VENDEDOR.</p>`]);
+
+  // TÍTULOS
+  let inf='';
+  if (lleno('infDominio')||lleno('infInhib')) inf = ` Se deja constancia de que se solicitaron al Registro de la Propiedad Inmueble el informe de dominio ${v('infDominio',16)} y el informe de inhibición ${v('infInhib',16)}, de los que surge la titularidad de EL VENDEDOR y que no se encuentra inhibido para disponer de sus bienes.`;
+  cl.push(['TÍTULOS Y DEUDAS', `<p>La venta se realiza en base a títulos perfectos, libre de todo gravamen, embargo, inhibición y derecho real, con todos los impuestos, tasas, contribuciones, servicios y expensas pagos hasta el día de ${S.posesion==='boleto'?'la firma del presente':'la escritura'}.${inf}</p>`]);
+
+  // ESCRITURA
+  const plazoEsc = S.escrituraFecha ? `a más tardar el día <b>${fechaSimple(aFecha(S.escrituraFecha))}</b>` : `dentro de los ${nl(S.escrituraDias)} días corridos a partir de la firma del presente`;
+  const escDatos = `${v('escNombre',28)}${lleno('escTel')?', teléfono '+esc(S.escTel):''}${lleno('escMail')?', correo electrónico '+esc(S.escMail):''}`;
+  cl.push(['ESCRITURA', `<p>La escritura traslativa de dominio se otorgará ante el escribano ${escDatos}, designado por EL ${S.escDesigna}, ${plazoEsc}${S.posesion==='escritura'?', simultáneamente con la entrega de la posesión':''}. EL VENDEDOR entregará al escribano toda la documentación necesaria dentro de los cinco (5) días hábiles de la firma del presente. LAS PARTES facultan al escribano a citarlas en forma fehaciente, indicando día, hora y lugar del acto. Las demoras que se produzcan por atrasos de los organismos administrativos no serán imputables a ninguna de las partes.</p>
+  <p>Los gastos, honorarios e impuestos de la escritura serán soportados por LAS PARTES de acuerdo con la ley y los usos y costumbres.${lleno('gastosExtra')?' '+esc(S.gastosExtra.trim()):''}</p>`]);
+
+  // MORA
+  cl.push(['MORA E INCUMPLIMIENTO', `<p>LAS PARTES pactan la mora automática, que se producirá por el solo vencimiento de los plazos acordados, sin necesidad de interpelación judicial o extrajudicial alguna. La mora de cualquiera de las partes dará derecho a la otra a optar entre exigir el cumplimiento del contrato o darlo por resuelto.</p>
+  <p>Si la mora fuera de EL COMPRADOR y EL VENDEDOR optara por resolver la compraventa, EL COMPRADOR perderá las sumas entregadas, en concepto de indemnización y como cláusula penal libremente pactada, quedando EL VENDEDOR facultado para disponer del inmueble. Si la mora fuera de EL VENDEDOR y EL COMPRADOR optara por resolver la compraventa, EL VENDEDOR deberá restituir, dentro de los cinco (5) días de notificado, las sumas percibidas con más otra cantidad igual, en concepto de indemnización y como cláusula penal.</p>
+  ${lleno('multaDiaria')?`<p>Si se optara por exigir el cumplimiento, la parte morosa abonará a la otra la suma de ${monto(S.multaDiaria,mo)} por cada día de demora en cumplir la prestación a su cargo, sea en forma voluntaria o por orden judicial.</p>`:''}`]);
+
+  // CÓNYUGE
+  if (S.veConyuge) cl.push(['ASENTIMIENTO CONYUGAL', `<p>Presente en este acto ${v('cyNombre',30)}, DNI N° ${v('cyDni',14)}, cónyuge en ${esc(S.cyNupcias)} nupcias de EL VENDEDOR, presta el asentimiento previsto en el art. 470 del CCyCN para la presente venta.</p>`]);
+
+  // FALLECIMIENTO
+  cl.push(['FALLECIMIENTO', `<p>Si falleciera cualquiera de LAS PARTES antes de la escritura, sus herederos deberán unificar personería dentro de los sesenta (60) días de abierta la sucesión, y quedarán obligados al cumplimiento de todas las cláusulas del presente.</p>`]);
+
+  // CORREDOR
+  if (S.intervieneCorredor) {
+    const hv = lleno('honVe') ? `el <b>${pct(S.honVe)}%</b> más IVA del precio total` : 'el porcentaje pactado en la autorización de venta';
+    cl.push(['INTERVENCIÓN DEL CORREDOR', `<p>Intervino en la presente operación el corredor inmobiliario ${v('corredor',24)}, matrícula N° ${v('matricula',12)}${lleno('inmobiliaria')?', de '+esc(S.inmobiliaria.trim()).toUpperCase():''}. En concepto de honorarios, EL COMPRADOR le abona en este acto el ${lleno('honCo')?'<b>'+pct(S.honCo)+'%</b>':B(4)+'%'} más IVA del precio total, y EL VENDEDOR ${hv}.</p>`]);
+  }
+
+  parrafos(S.adicionales).forEach(x => cl.push(['', `<p>${esc(x)}</p>`]));
+
+  cl.push(['JURISDICCIÓN Y DOMICILIOS', `<p>Para todos los efectos del presente, LAS PARTES constituyen domicilios especiales en los indicados al comienzo, donde serán válidas todas las notificaciones judiciales y extrajudiciales, y se someten a la jurisdicción de los tribunales ordinarios de ${v('jurisdiccion',20)}, con renuncia a cualquier otro fuero o jurisdicción.</p>`]);
+
+  html += cl.map((x,i)=>`<p class="cl">${ORDF[i]}${x[0]?' – '+x[0]:''}:</p>${x[1]}`).join('');
+  html += `<p>En prueba de conformidad, LAS PARTES firman ${nl(parseInt(S.ejemplares)||3)} ejemplares de un mismo tenor y a un solo efecto, en ${v('lugar',16)}, ${fechaFirma(S.fecha)}.</p>`;
+  const firma=(rol,p,doc)=>`<div class="firma"><div class="linea">${rol}</div><div>${v(p+'Nombre',22)}</div><div>${doc||esc(S[p+'DocTipo'])} ${v(p+'Doc',12)}</div></div>`;
+  html += `<div class="firmas">${firma('VENDEDOR','ve')}${S.veConyuge?`<div class="firma"><div class="linea">CÓNYUGE DEL VENDEDOR</div><div>${v('cyNombre',22)}</div><div>DNI ${v('cyDni',12)}</div></div>`:''}${firma('COMPRADOR','co')}${S.intervieneCorredor?`<div class="firma"><div class="linea">CORREDOR</div><div>${v('corredor',22)}</div><div>Mat. ${v('matricula',12)}</div></div>`:''}</div>`;
+  document.getElementById('doc').innerHTML = html;
+
+  let c='';
+  if (hayPrecio) {
+    if (lleno('pagoBoleto')) c += `Al firmar: <b>${plata(pb,mo)}</b>${+S.yaEntregado?` (falta entregar ${plata(pb-(+S.yaEntregado),mo)})`:''}<br>Saldo a la escritura: <b>${plata(saldo,mo)}</b><br>`;
+    if (S.intervieneCorredor && lleno('honCo')) { const h=precio*S.honCo/100; c += `Honorarios comprador: ${plata(h,mo)} + IVA = <b>${plata(h*1.21,mo)}</b><br>`; }
+    if (lleno('pagoBoleto') && pb<(+S.yaEntregado||0)) c += `<span class="alerta">Lo que se paga al firmar es menor que lo ya entregado.</span><br>`;
+  } else c += 'Cargá el precio para ver el saldo.<br>';
+  if (S.escrituraFecha) c += `Escritura: hasta el ${fechaLarga(aFecha(S.escrituraFecha))}`;
+  else if (S.fecha && S.escrituraDias) { const d=aFecha(S.fecha); d.setDate(d.getDate()+parseInt(S.escrituraDias)); c += `Escritura: hasta el ${fechaLarga(d)}`; }
+  document.getElementById('calc').innerHTML = c;
+  mostrarCondicionales();
+  document.title = 'Boleto ' + (S.coNombre||'') + (S.inmDesc?' - '+S.inmDesc.split('\n')[0]:'');
+}
+
+htmlComun('boleto');
+llenarForm(); conectarForm(); render();
+autoTraerReserva('boleto');
+</script>
+</body>
+</html>

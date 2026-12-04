@@ -24,15 +24,6 @@
         resumen: "Exclusivo para colegiados: el estado de los principales rubros de gasto del Colegio.",
         cuerpo: "Estamos solicitando la información detallada de gastos fijos y contratos vigentes. Cuando la tengamos completa la vas a ver acá, con nuestro análisis." }
     ],
-    documentos: [
-      { id: 1, categoria: "Compraventa", titulo: "Reserva de compra", formato: "DOCX", actualizado: "2026-11-30", url: "" },
-      { id: 2, categoria: "Compraventa", titulo: "Boleto de compraventa", formato: "DOCX", actualizado: "2026-11-30", url: "" },
-      { id: 3, categoria: "Locaciones", titulo: "Contrato de locación de vivienda", formato: "DOCX", actualizado: "2026-11-30", url: "" },
-      { id: 4, categoria: "Locaciones", titulo: "Contrato de locación comercial", formato: "DOCX", actualizado: "2026-11-30", url: "" },
-      { id: 5, categoria: "Locaciones", titulo: "Inventario y estado del inmueble", formato: "DOCX", actualizado: "2026-11-30", url: "" },
-      { id: 6, categoria: "Gestión", titulo: "Autorización de venta en exclusiva", formato: "DOCX", actualizado: "2026-11-30", url: "" },
-      { id: 7, categoria: "Gestión", titulo: "Recibo de seña", formato: "DOCX", actualizado: "2026-11-30", url: "" }
-    ],
     eventos: [
       { id: 1, fecha: "2026-12-12T18:30", titulo: "Contratos de locación: cambios recientes", modalidad: "Virtual", costo: "Sin costo", inscripcion: "" },
       { id: 2, fecha: "2026-12-19T18:30", titulo: "Herramientas digitales para la inmobiliaria", modalidad: "Virtual", costo: "Sin costo", inscripcion: "" },
@@ -83,7 +74,6 @@
       Object.assign(u.perfil, cambios); ls.set(LS_USERS, users); return { data: {} };
     },
     async novedades({ soloPublicas }) { return DEMO.novedades.filter(n => !soloPublicas || n.publico); },
-    async documentos() { return DEMO.documentos; },
     async eventos() { return DEMO.eventos; },
     async enviarMensaje(msg) { const m = ls.get(LS_MSGS, []); m.push({ ...msg, fecha: new Date().toISOString() }); ls.set(LS_MSGS, m); return { data: {} }; }
   };
@@ -120,7 +110,6 @@
       if (soloPublicas) q = q.eq("publico", true);
       const { data } = await q; return data || [];
     },
-    async documentos() { const { data } = await sb.from("documentos").select("*").order("categoria"); return data || []; },
     async eventos() {
       const { data } = await sb.from("eventos").select("*").gte("fecha", new Date().toISOString()).order("fecha");
       return data || [];

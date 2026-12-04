@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261204k">
+  <link rel="stylesheet" href="css/styles.css?v=20261204l">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -23,7 +23,7 @@
       <a href="#inicio"><svg><use href="#i-home"/></svg>Inicio</a>
       <a href="#novedades"><svg><use href="#i-news"/></svg>Novedades del Consejo</a>
       <span class="sep">Herramientas</span>
-      <a href="#modelos"><svg><use href="#i-file"/></svg>Modelos de documentos</a>
+      <a href="#modelos"><svg><use href="#i-file"/></svg>Reservas y contratos</a>
       <a href="#calculadoras"><svg><use href="#i-calc"/></svg>Calculadoras</a>
       <a href="#capacitaciones"><svg><use href="#i-graduation"/></svg>Capacitaciones</a>
       <span class="sep">Participá</span>
@@ -52,7 +52,7 @@
       <section class="view" id="v-inicio">
         <div class="view-head"><h1 id="hola">Hola</h1><p>Este es tu espacio. Vamos a ir sumando herramientas a medida que nos cuentes qué necesitás.</p></div>
         <div class="tiles">
-          <a class="tile" href="#modelos"><div class="ico"><svg><use href="#i-file"/></svg></div><h3>Modelos de documentos</h3><p>Reservas, boletos y contratos.</p></a>
+          <a class="tile" href="#modelos"><div class="ico"><svg><use href="#i-file"/></svg></div><h3>Reservas y contratos</h3><p>Reserva, alquiler y boleto.</p></a>
           <a class="tile" href="#calculadoras"><div class="ico"><svg><use href="#i-calc"/></svg></div><h3>Calculadoras</h3><p>Honorarios, alquileres y fechas de ajuste.</p></a>
           <a class="tile" href="#capacitaciones"><div class="ico"><svg><use href="#i-graduation"/></svg></div><h3>Capacitaciones</h3><p>Próximos cursos sin costo.</p></a>
         </div>
@@ -76,13 +76,16 @@
 
       <!-- MODELOS -->
       <section class="view" id="v-modelos">
-        <div class="view-head"><h1>Modelos de documentos</h1><p>Modelos de uso frecuente. Adaptalos a cada operación y revisá siempre la normativa vigente.</p></div>
-        <div class="toolbar" id="docFilters"></div>
-        <div class="panel">
-          <table class="table">
-            <thead><tr><th>Documento</th><th>Categoría</th><th>Actualizado</th><th></th></tr></thead>
-            <tbody id="docRows"></tbody>
-          </table>
+        <div class="view-head"><h1>Reservas y contratos</h1><p>Completá los datos y el documento se arma solo. Revisá siempre la normativa vigente antes de firmar.</p></div>
+        <div class="tiles">
+          <a class="tile" href="documentos/reserva.html"><div class="ico"><svg><use href="#i-file"/></svg></div><h3>Reserva</h3><p>De compra, cesión de derechos o alquiler.</p></a>
+          <a class="tile" href="documentos/contrato-alquiler.html"><div class="ico"><svg><use href="#i-file"/></svg></div><h3>Contrato de alquiler</h3><p>Vivienda o comercial. Toma los datos de la reserva.</p></a>
+          <a class="tile" href="documentos/boleto.html"><div class="ico"><svg><use href="#i-file"/></svg></div><h3>Boleto de compraventa</h3><p>Toma los datos de la reserva de compra.</p></a>
+        </div>
+        <div class="panel calc">
+          <h2>Cómo se usa</h2>
+          <p>La primera vez, cargá en el panel del documento los datos del martillero y el logo de tu inmobiliaria. Completá la reserva y pasá al contrato o al boleto desde el menú de arriba: los datos pasan solos.</p>
+          <p style="color:var(--muted);font-size:.9rem;margin:0">Lo que cargues queda guardado sólo en este navegador. Con “Exportar datos” guardás cada operación en un archivo.</p>
         </div>
       </section>
 
@@ -181,7 +184,6 @@
           <button class="chip" data-tab="colegiados" aria-pressed="true">Colegiados <span class="count" id="cntPend" hidden></span></button>
           <button class="chip" data-tab="novedades" aria-pressed="false">Novedades</button>
           <button class="chip" data-tab="eventos" aria-pressed="false">Capacitaciones</button>
-          <button class="chip" data-tab="documentos" aria-pressed="false">Modelos</button>
           <button class="chip" data-tab="mensajes" aria-pressed="false">Mensajes <span class="count" id="cntMsg" hidden></span></button>
         </div>
         <div id="admBody"></div>
@@ -211,10 +213,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204k"></script>
-<script src="js/icons.js?v=20261204k"></script>
-<script src="js/api.js?v=20261204k"></script>
-<script src="js/admin.js?v=20261204k"></script>
-<script src="js/panel.js?v=20261204k"></script>
+<script src="js/config.js?v=20261204l"></script>
+<script src="js/icons.js?v=20261204l"></script>
+<script src="js/api.js?v=20261204l"></script>
+<script src="js/admin.js?v=20261204l"></script>
+<script src="js/panel.js?v=20261204l"></script>
 </body>
 </html>

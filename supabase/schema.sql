@@ -116,11 +116,7 @@ create policy "enviar mensaje" on public.mensajes for insert to anon, authentica
 create policy "admin lee mensajes" on public.mensajes for select to authenticated using (privado.es_admin());
 
 -- ---------- Contenido inicial ----------
-insert into public.documentos (categoria, titulo) values
-  ('Compraventa','Reserva de compra'), ('Compraventa','Boleto de compraventa'),
-  ('Locaciones','Contrato de locación de vivienda'), ('Locaciones','Contrato de locación comercial'),
-  ('Locaciones','Inventario y estado del inmueble'), ('Gestión','Autorización de venta en exclusiva'),
-  ('Gestión','Recibo de seña');
+-- La tabla documentos ya no se usa: el panel trae los generadores de documentos/.
 
 -- Los consejeros gestionan el contenido desde Supabase → Table Editor.
 
@@ -165,3 +161,20 @@ create policy "admin actualiza mensajes" on public.mensajes for update to authen
   using (privado.es_admin()) with check (privado.es_admin());
 create policy "admin borra mensajes" on public.mensajes for delete to authenticated
   using (privado.es_admin());
+
+-- ============================================================
+-- Aviso por email de cada mensaje (función aviso-mensaje)
+-- ============================================================
+create extension if not exists pg_net;
+alter table public.mensajes add column if not exists avisado boolean not null default false;
+create or replace function privado.avisar_mensaje() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform net.http_post(
+    url := 'https://ogacrfypfaeqfzwcbbyb.supabase.co/functions/v1/aviso-mensaje',
+    body := jsonb_build_object('id', new.id));
+  return new;
+exception when others then
+  return new; -- un problema con el aviso nunca debe impedir guardar el mensaje
+end $$;
+drop trigger if exists avisar_mensaje on public.mensajes;
+create trigger avisar_mensaje after insert on public.mensajes for each row execute function privado.avisar_mensaje();

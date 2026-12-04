@@ -58,29 +58,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.body.classList.add("ready");
 
   /* ---------- Contenido ---------- */
-  let news = [], docs = [], events = [], cat = "Todos";
+  let news = [], events = [];
 
   const dateChip = (iso) => { const d = new Date(iso); return `<div class="date-chip"><span>${d.toLocaleDateString("es-AR", { month: "short" }).replace(".", "")}</span><b>${d.getDate()}</b></div>`; };
   const empty = (t) => `<li class="empty">${t}</li>`;
 
-  // Modelos con filtro por categoría
-  const renderDocs = () => {
-    const cats = ["Todos", ...new Set(docs.map(d => d.categoria))];
-    if (!cats.includes(cat)) cat = "Todos";
-    $("#docFilters").innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cat}" data-cat="${u.esc(c)}">${u.esc(c)}</button>`).join("");
-    const rows = docs.filter(d => cat === "Todos" || d.categoria === cat);
-    $("#docRows").innerHTML = rows.map(d => `<tr>
-      <td><span class="doc-name"><svg><use href="#i-file"/></svg>${u.esc(d.titulo)}</span></td>
-      <td class="hide-sm"><span class="tag sand">${u.esc(d.categoria)}</span></td>
-      <td class="hide-sm muted">${u.fecha(d.actualizado, { day: "numeric", month: "short", year: "numeric" })}</td>
-      <td style="text-align:right">${u.url(d.url) ? `<a class="btn sm ghost" href="${u.esc(u.url(d.url))}" target="_blank" rel="noopener" download><svg><use href="#i-download"/></svg>${u.esc(d.formato || "Descargar")}</a>` : '<span class="tag warn">En revisión</span>'}</td>
-    </tr>`).join("") || '<tr><td colspan="4" class="empty">No hay documentos en esta categoría.</td></tr>';
-  };
-  $("#docFilters").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) { cat = b.dataset.cat; renderDocs(); } });
-
   // Carga (y recarga después de cambios en Administración)
   const cargarContenido = async () => {
-    [news, docs, events] = await Promise.all([NI.novedades({}), NI.documentos(), NI.eventos()]);
+    [news, events] = await Promise.all([NI.novedades({}), NI.eventos()]);
     $("#homeNews").innerHTML = news.slice(0, 4).map(n => `<li><div class="t">${u.esc(n.titulo)}</div><div class="s">${u.fecha(n.fecha)} · ${u.esc(n.categoria)}</div></li>`).join("") || empty("Todavía no hay novedades.");
     const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)}</div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
     $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
@@ -95,8 +80,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       </article>`).join("") || '<div class="panel empty">Todavía no hay novedades.</div>';
 
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
-
-    renderDocs();
   };
   await cargarContenido();
   if (esAdmin && window.initAdmin) window.initAdmin({ user, perfil: p, refrescar: cargarContenido });
