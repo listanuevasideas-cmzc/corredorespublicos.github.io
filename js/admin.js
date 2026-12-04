@@ -119,6 +119,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         if (p.estado === "aprobado" && p.rol !== "admin") acciones.push(`<select class="input perfil-sel" data-perfil="${p.id}" aria-label="Perfil de ${u.esc(nombre)}">
           <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Colegiado</option>
           <option value="colaborador"${p.ver_agenda ? " selected" : ""}>Colaborador</option></select>`);
+        if (p.oculto_agenda) acciones.push(`<button class="btn sm ghost" data-acc="mostrar" data-id="${p.id}">Volver a la agenda</button>`);
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
         return `<li class="adm-row">
           <div class="adm-main">
@@ -183,6 +184,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const cambiosPerfil = {
       aprobar: [{ estado: "aprobado" }, `${nombreP} aprobado/a. Tocá “Avisar” para mandarle el email.`],
       rechazar: [{ estado: "rechazado" }, `${nombreP} rechazado/a.`],
+      mostrar: [{ oculto_agenda: false }, `${nombreP} volvió a la agenda.`],
       suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`]
     };
     if (cambiosPerfil[acc]) {
@@ -191,6 +193,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       const { error } = await A.setPerfil(id, cambiosPerfil[acc][0]);
       if (fallo(error)) { b.disabled = false; return; }
       toast(cambiosPerfil[acc][1]);
+      if (acc === "mostrar") refrescar();
       await contadores(); if (acc === "aprobar") filtro = "aprobado"; return vistaColegiados();
     }
 
@@ -238,5 +241,9 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   });
 
   // Al entrar: pendientes si los hay; si no, la lista completa (para no mostrar una lista vacía)
+  // Para que Administración se actualice cuando se elimina algo desde la agenda
+  const recargar = async () => { await contadores(); await mostrar(); };
+
   contadores().then(() => { if (!perfiles.some(x => x.estado === "pendiente")) filtro = "todos"; return mostrar(); });
+  return recargar;
 };

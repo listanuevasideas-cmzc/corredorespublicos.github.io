@@ -29,7 +29,7 @@ Los administradores ven **Administración** al final del menú del panel. Desde 
 
 - **Colegiados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
   para el colegiado, elegir el perfil (Colegiado o Colaborador), quitar el acceso.
-- **Contactos**: cargar, editar y borrar contactos de la agenda. Los registrados aparecen solos.
+- **Contactos**: cargar, editar y borrar contactos de la agenda. En la agenda, el botón “Eliminar” borra los manuales y saca a los registrados (su cuenta sigue). Los registrados aparecen solos.
 - **Capacitaciones**: fecha, hora, modalidad y link de inscripción (por ejemplo un Google Form).
 - **Mensajes**: lo que llega del formulario de contacto y de “Consultas y denuncias”; responder, marcar leído, borrar.
 

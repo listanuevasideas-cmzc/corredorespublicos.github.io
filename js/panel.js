@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const empty = (t) => `<li class="empty">${t}</li>`;
 
   /* ---------- Agenda ---------- */
-  let contactos = [], agError = false;
+  let contactos = [], agError = false, refrescarAdmin = null;
   const sinAcentos = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const renderAgenda = () => {
     const q = sinAcentos($("#agBuscar").value.trim());
@@ -78,9 +78,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("#agLista").innerHTML = agError ? empty("No se pudo cargar la agenda.") : lista.map(c => `<li class="adm-row"><div class="adm-main">
       <div class="t">${u.esc(c.nombre || "(sin nombre)")} ${c.etiqueta ? `<span class="tag sand">${u.esc(c.etiqueta)}</span>` : ""}</div>
       <div class="s">${[c.telefono ? tel(c.telefono) : "", c.email ? `<a href="mailto:${encodeURIComponent(c.email)}">${u.esc(c.email)}</a>` : "", c.matricula ? "Matrícula " + u.esc(c.matricula) : "", u.esc(c.partido || "")].filter(Boolean).join(" · ")}</div>
-      ${c.notas ? `<div class="s">${u.esc(c.notas)}</div>` : ""}</div></li>`).join("") || empty(contactos.length ? "No hay coincidencias." : "La agenda está vacía.");
+      ${c.notas ? `<div class="s">${u.esc(c.notas)}</div>` : ""}</div>${esAdmin ? `<div class="adm-acc"><button class="btn sm ghost danger" data-quitar="${contactos.indexOf(c)}">Eliminar</button></div>` : ""}</li>`).join("") || empty(contactos.length ? "No hay coincidencias." : "La agenda está vacía.");
   };
   $("#agBuscar").addEventListener("input", renderAgenda);
+  // Eliminar (sólo administrador): un contacto cargado a mano se borra; uno registrado sale de la agenda y conserva su cuenta
+  $("#agLista").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-quitar]"); if (!b || !esAdmin) return;
+    const c = contactos[+b.dataset.quitar], manual = c.origen === "manual";
+    if (!confirm(manual ? `¿Eliminar a ${c.nombre}? No se puede deshacer.` : `¿Eliminar a ${c.nombre} de la agenda? Su cuenta sigue activa y podés volver a agregarlo desde Administración → Colegiados.`)) return;
+    b.disabled = true;
+    const { error } = manual ? await NI.admin.borrar("contactos", c.id) : await NI.admin.setPerfil(c.perfil_id, { oculto_agenda: true });
+    if (error) { b.disabled = false; return alert("No se pudo eliminar. Probá de nuevo."); }
+    await cargarAgenda();
+    if (refrescarAdmin) await refrescarAdmin();
+  });
   const cargarAgenda = async () => {
     if (!conAgenda) return;
     const { data, error } = await NI.agenda();
@@ -120,7 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
   };
   await Promise.all([cargarContenido(), cargarAgenda(), cargarSolicitudes()]);
-  if (esAdmin && window.initAdmin) window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
+  if (esAdmin && window.initAdmin) refrescarAdmin = window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
 
   /* ---------- Calculadoras ---------- */
   // Acepta formato argentino: "85.000", "450.000,50", "18,52" y también "18.52"

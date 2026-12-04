@@ -233,3 +233,4 @@ grant execute on function public.agenda() to authenticated;
 -- Colaborador: aprueba o rechaza registros pendientes (migración colaborador_aprueba_registros):
 -- funciones public.solicitudes_pendientes() y public.resolver_solicitud(uuid, boolean),
 -- privado.es_colaborador() y la excepción correspondiente en privado.proteger_perfil().
+-- Quitar de la agenda (migración quitar_contactos_de_agenda): perfiles.oculto_agenda, solo administrador; agenda() devuelve perfil_id.
