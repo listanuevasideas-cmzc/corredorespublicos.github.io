@@ -125,5 +125,16 @@ window.NIu = {
   pesos(n) { return n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 }); },
   // Sólo deja pasar enlaces http(s); cualquier otra cosa devuelve ""
   url(v) { try { const x = new URL(String(v || "").trim()); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; } },
+  // Número para wa.me: los celulares argentinos van como 54 9 + área + número (sin 0 ni 15)
+  whatsapp(t) {
+    const s = String(t || "").trim(); let d = s.replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    else if (s.startsWith("+") && !d.startsWith("54")) return d; // otro país
+    if (d.startsWith("54") && d.length >= 12) d = d.slice(2).replace(/^9/, "");
+    d = d.replace(/^0/, "");
+    if (d.length === 10 && d.startsWith("15")) d = "11" + d.slice(2);
+    if (d.length === 12) d = d.replace(/^(11|\d{3,4}?)15/, "$1");
+    return "549" + d;
+  },
   iniciales(n) { return String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join(""); }
 };

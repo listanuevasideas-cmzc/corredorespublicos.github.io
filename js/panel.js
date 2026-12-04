@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const renderAgenda = () => {
     const q = sinAcentos($("#agBuscar").value.trim());
     const lista = contactos.filter(c => !q || sinAcentos([c.nombre, c.telefono, c.email, c.matricula, c.partido, c.etiqueta, c.notas].join(" ")).includes(q));
-    const tel = (t) => `<a href="tel:${u.esc(t.replace(/[^\d+]/g, ""))}">${u.esc(t)}</a>`;
+    const tel = (t) => `<a href="https://wa.me/${u.whatsapp(t)}" target="_blank" rel="noopener" title="Escribir por WhatsApp">${u.esc(t)}</a>`;
     $("#agLista").innerHTML = agError ? empty("No se pudo cargar la agenda.") : lista.map(c => `<li class="adm-row"><div class="adm-main">
       <div class="t">${u.esc(c.nombre || "(sin nombre)")} ${c.etiqueta ? `<span class="tag sand">${u.esc(c.etiqueta)}</span>` : ""}</div>
       <div class="s">${[c.telefono ? tel(c.telefono) : "", c.email ? `<a href="mailto:${encodeURIComponent(c.email)}">${u.esc(c.email)}</a>` : "", c.matricula ? "Matrícula " + u.esc(c.matricula) : "", u.esc(c.partido || "")].filter(Boolean).join(" · ")}</div>
