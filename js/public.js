@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const foto = (r, alt) => r.foto ? `<img src="${u.esc(r.foto)}" alt="${alt ? u.esc(r.nombre) : ""}" loading="lazy">` : `<span class="initials" aria-hidden="true">${u.esc(u.iniciales(r.nombre))}</span>`;
   $("#repMini").innerHTML = reps.map(r => `<figure>${foto(r)}<figcaption>${u.esc(r.nombre)}${r.partido ? `<span>${u.esc(r.partido)}</span>` : ""}</figcaption></figure>`).join("");
   $("#reps").innerHTML = reps.map(r => `<article class="rep reveal">${foto(r, true)}<div><h3>${u.esc(r.nombre)}</h3><p>${[r.cargo, r.partido].filter(Boolean).map(u.esc).join(" · ")}</p></div></article>`).join("");
+  $("#repCount").textContent = reps.length;
   const enConsejo = new Set(reps.map(r => r.nombre));
   $("#teamStrip").insertAdjacentHTML("beforeend", (cfg.equipo || []).filter(([n]) => !enConsejo.has(n)).map(([n, p]) => `<span>${u.esc(n)}${p ? ` <small>· ${u.esc(p)}</small>` : ""}</span>`).join(""));
 
