@@ -195,6 +195,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#pPartido").innerHTML = cfg.partidos.map(x => `<option${x === p.partido ? " selected" : ""}>${u.esc(x)}</option>`).join("");
   $("#perfForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if ($("#pTel").value.replace(/\D/g, "").length < 8) return say($("#perfAlert"), "error", "Ingresá tu celular, con código de área.");
     const { error } = await NI.updatePerfil({ partido: $("#pPartido").value, telefono: $("#pTel").value.trim() });
     say($("#perfAlert"), error ? "error" : "ok", error ? "No se pudieron guardar los cambios." : "Cambios guardados.");
   });
