@@ -61,6 +61,8 @@
     },
     async eventos() { return DEMO.eventos; },
     async agenda() { return { data: [], error: null }; },
+    async solicitudes() { return { data: [], error: null }; },
+    async resolverSolicitud() { return { data: false, error: null }; },
     async enviarMensaje(msg) { const m = ls.get(LS_MSGS, []); m.push({ ...msg, fecha: new Date().toISOString() }); ls.set(LS_MSGS, m); return { data: {} }; }
   };
 
@@ -96,6 +98,8 @@
       return data || [];
     },
     async agenda() { const { data, error } = await sb.rpc("agenda"); return { data: data || [], error }; },
+    async solicitudes() { const { data, error } = await sb.rpc("solicitudes_pendientes"); return { data: data || [], error }; },
+    async resolverSolicitud(id, aprobar) { return sb.rpc("resolver_solicitud", { solicitud: id, aprobar }); },
     async enviarMensaje(msg) { return sb.from("mensajes").insert(msg); },
 
     /* --- Administración (la base rechaza todo esto si el usuario no es admin) --- */

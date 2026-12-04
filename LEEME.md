@@ -48,4 +48,4 @@ Cada mensaje (formulario de contacto y "Consultas y denuncias") se reenvía por 
 Necesita tres secretos en Supabase → Edge Functions → Secrets: `SMTP_USER` (Gmail de la lista),
 `SMTP_PASS` (contraseña de aplicación) y `AVISO_PARA` (quién recibe; varios separados por coma).
 
-Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un colegiado, ve la agenda de contactos; en la base es `ver_agenda`) y **Colegiado**.
+Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un colegiado, ve la agenda de contactos y aprueba o rechaza registros pendientes; en la base es `ver_agenda`) y **Colegiado**.

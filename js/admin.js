@@ -229,7 +229,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const sel = e.target.closest("[data-perfil]"); if (!sel) return;
     const p = perfiles.find(x => x.id === sel.dataset.perfil); if (!p) return;
     const nombre = [p.nombre, p.apellido].filter(Boolean).join(" "), colab = sel.value === "colaborador";
-    if (colab && !confirm(`¿Asignar el perfil Colaborador a ${nombre}? Va a ver teléfonos y emails de todos los contactos de la agenda.`)) { sel.value = "colegiado"; return; }
+    if (colab && !confirm(`¿Asignar el perfil Colaborador a ${nombre}? Va a ver teléfonos y emails de la agenda y va a poder aprobar o rechazar registros nuevos.`)) { sel.value = "colegiado"; return; }
     sel.disabled = true;
     const { error } = await A.setPerfil(p.id, { ver_agenda: colab });
     if (fallo(error)) { sel.disabled = false; sel.value = colab ? "colegiado" : "colaborador"; return; }

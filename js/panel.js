@@ -41,6 +41,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (esAdmin) document.querySelectorAll("[data-admin]").forEach(el => el.hidden = false);
   const conAgenda = esAdmin || p.ver_agenda === true;
   if (conAgenda) { views.push("agenda"); document.querySelectorAll("[data-agenda]").forEach(el => el.hidden = false); }
+  // El administrador aprueba desde Administración; el Colaborador, desde "Registros pendientes"
+  const esColab = !esAdmin && p.ver_agenda === true;
+  if (esColab) { views.push("solicitudes"); document.querySelectorAll("[data-colab]").forEach(el => el.hidden = false); }
   const side = $("#sidebar"), scrim = $("#scrim");
   const closeSide = () => { side.classList.remove("open"); scrim.classList.remove("show"); };
   $("#openSide").onclick = () => { side.classList.add("open"); scrim.classList.add("show"); };
@@ -84,6 +87,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     contactos = data; agError = !!error; renderAgenda();
   };
 
+  /* ---------- Registros pendientes (Colaborador) ---------- */
+  let solicitudes = [];
+  const cargarSolicitudes = async () => {
+    if (!esColab) return;
+    const { data, error } = await NI.solicitudes();
+    solicitudes = data;
+    $("#solBadge").hidden = !data.length; $("#solBadge").textContent = data.length;
+    $("#solLista").innerHTML = error ? empty("No se pudieron cargar los registros.") : data.map(s => `<li class="adm-row"><div class="adm-main">
+      <div class="t">${u.esc([s.nombre, s.apellido].filter(Boolean).join(" ") || "(sin nombre)")}</div>
+      <div class="s">Matrícula <b>${u.esc(s.matricula || "—")}</b> · ${u.esc(s.partido || "—")} · ${u.esc(s.email || "")}${s.telefono ? " · " + u.esc(s.telefono) : ""} · registrado el ${u.fecha(s.creado, { day: "numeric", month: "short", year: "numeric" })}</div></div>
+      <div class="adm-acc"><button class="btn sm" data-sol="${u.esc(s.id)}" data-ok="1">Aprobar</button><button class="btn sm ghost" data-sol="${u.esc(s.id)}">Rechazar</button></div></li>`).join("") || empty("No hay registros pendientes.");
+  };
+  $("#solLista").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-sol]"); if (!b) return;
+    const s = solicitudes.find(x => x.id === b.dataset.sol), aprobar = !!b.dataset.ok;
+    const quien = [s.nombre, s.apellido].filter(Boolean).join(" ") || s.email;
+    if (!confirm(`¿${aprobar ? "Aprobar" : "Rechazar"} a ${quien}?`)) return;
+    b.disabled = true;
+    const { data, error } = await NI.resolverSolicitud(s.id, aprobar);
+    if (error) say($("#solAlert"), "error", "No se pudo guardar. Probá de nuevo.");
+    else say($("#solAlert"), "ok", data ? `${quien} quedó ${aprobar ? "aprobado/a" : "rechazado/a"}.` : "Ese registro ya había sido resuelto.");
+    await Promise.all([cargarSolicitudes(), cargarAgenda()]);
+  });
+
   // Carga (y recarga después de cambios en Administración)
   const cargarContenido = async () => {
     events = await NI.eventos();
@@ -92,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
   };
-  await Promise.all([cargarContenido(), cargarAgenda()]);
+  await Promise.all([cargarContenido(), cargarAgenda(), cargarSolicitudes()]);
   if (esAdmin && window.initAdmin) window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
 
   /* ---------- Calculadoras ---------- */

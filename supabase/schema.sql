@@ -229,3 +229,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.agenda() from public, anon;
 grant execute on function public.agenda() to authenticated;
+
+-- Colaborador: aprueba o rechaza registros pendientes (migración colaborador_aprueba_registros):
+-- funciones public.solicitudes_pendientes() y public.resolver_solicitud(uuid, boolean),
+-- privado.es_colaborador() y la excepción correspondiente en privado.proteger_perfil().
