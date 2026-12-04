@@ -8,15 +8,17 @@
   <meta name="theme-color" content="#0d1b2a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261204i">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/styles.css?v=20261204j">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
-    <a href="index.html" class="brand"><svg class="brand-mark"><use href="#i-logo"/></svg><span class="brand-text"><b>Nuevas Ideas</b><small>Área colegiados</small></span></a>
+    <a href="index.html" class="brand brand-full" aria-label="Nuevas Ideas, inicio"><img class="brand-logo" src="img/logo-claro.png" alt="Nuevas Ideas · Colegio Activo" width="640" height="539"></a>
     <nav class="side-nav" id="sideNav">
       <a href="#inicio"><svg><use href="#i-home"/></svg>Inicio</a>
       <a href="#novedades"><svg><use href="#i-news"/></svg>Novedades del Consejo</a>
@@ -41,7 +43,7 @@
   <div class="main">
     <div class="topbar">
       <button id="openSide" aria-label="Abrir menú"><svg><use href="#i-menu"/></svg></button>
-      <a href="index.html" class="brand"><svg class="brand-mark"><use href="#i-logo"/></svg><span class="brand-text"><b>Nuevas Ideas</b></span></a>
+      <a href="index.html" class="brand"><span class="brand-text"><b>Nuevas Ideas</b></span></a>
       <span style="width:40px"></span>
     </div>
 
@@ -209,10 +211,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204i"></script>
-<script src="js/icons.js?v=20261204i"></script>
-<script src="js/api.js?v=20261204i"></script>
-<script src="js/admin.js?v=20261204i"></script>
-<script src="js/panel.js?v=20261204i"></script>
+<script src="js/config.js?v=20261204j"></script>
+<script src="js/icons.js?v=20261204j"></script>
+<script src="js/api.js?v=20261204j"></script>
+<script src="js/admin.js?v=20261204j"></script>
+<script src="js/panel.js?v=20261204j"></script>
 </body>
 </html>

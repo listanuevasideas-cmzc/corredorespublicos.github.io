@@ -74,8 +74,13 @@ p { margin: 0 0 1em; }
 .brand:hover { color: var(--ink); }
 .brand-mark { width: 40px; height: 40px; flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
-.brand-text b { font-family: var(--serif); font-size: 1.22rem; font-weight: 700; letter-spacing: -.01em; }
-.brand-text small { font-size: .66rem; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.brand-text b { font-family: "Alegreya", Georgia, serif; font-size: 1.75rem; font-weight: 500; letter-spacing: 0; line-height: 1; }
+.brand-text small { font-family: "Alegreya", Georgia, serif; font-size: .86rem; letter-spacing: .4em; color: var(--ink-2); margin-top: 3px; }
+.brand-full { display: block; }
+.brand-logo { display: block; width: auto; height: 150px; }
+.site-footer .brand-logo { height: 120px; }
+.sidebar .brand-full { padding: 0 8px 18px; }
+.sidebar .brand-logo { height: 118px; }
 
 /* ---------- Header público ---------- */
 .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
