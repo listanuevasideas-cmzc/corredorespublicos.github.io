@@ -24,18 +24,6 @@ window.NI_CONFIG = {
     { nombre: "Claudia Giordano", partido: "Campana", cargo: "Consejera", foto: "img/equipo/giordano.jpg" }
   ],
 
-  // Resto del equipo de la lista (se muestra debajo de los representantes;
-  // quien figure en "representantes" no se repite acá).
-  equipo: [
-    ["Pablo Turdera", "Escobar"], ["Ezequiel Curzio", "Zárate"], ["Leandro Guglielmi", "Campana"], ["Juliana Muncharaz", "Exaltación de la Cruz"],
-    ["María Rosa Hernández", "Zárate"], ["Camila Muñoz", "Escobar"], ["Matías Rodríguez Llauro", "Escobar"],
-    ["Pablo Petrocino", "Zárate"], ["Ernesto Palermo", "Lima"], ["David Paz", "Zárate"], ["Sergio De Grandis", "Zárate"],
-    ["Sebastián Ñuta", "Zárate"], ["Jorge Acuña", "Garín"], ["Christian Erlichi", "Zárate"], ["Nelson Di Bello", "Zárate"],
-    ["Sonia Ratner", "Escobar"], ["Claudia Giordano", "Campana"], ["Walter Velazco", "Escobar"]
-  ],
-  // Fotos disponibles en img/equipo/: pablo-t, guglielmi, mucharaz-1, hernandez, camila, llauro,
-  // petroccino, palermo, paz, de-grandis, nuta, acuna, erlichi, nelson, sonia, velazco (.jpg)
-
   // Partidos de la jurisdicción (para el formulario de registro)
   partidos: ["Zárate", "Campana", "Escobar", "Exaltación de la Cruz", "Otro"]
 };

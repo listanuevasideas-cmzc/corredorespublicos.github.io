@@ -176,10 +176,6 @@ p { margin: 0 0 1em; }
 @media (max-width: 1000px) { .reps { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 640px) { .reps { grid-template-columns: 1fr 1fr; } }
 
-.team-strip { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
-.team-strip h4 { width: 100%; font-family: var(--sans); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-.team-strip span { font-size: .93rem; color: var(--ink-2); }
-.team-strip span small { color: var(--muted); }
 
 /* Contacto */
 .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 72px); align-items: start; }
