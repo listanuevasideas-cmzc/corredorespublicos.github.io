@@ -237,5 +237,6 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     await contadores(); vistaColegiados();
   });
 
-  contadores().then(mostrar);
+  // Al entrar: pendientes si los hay; si no, la lista completa (para no mostrar una lista vacía)
+  contadores().then(() => { if (!perfiles.some(x => x.estado === "pendiente")) filtro = "todos"; return mostrar(); });
 };
