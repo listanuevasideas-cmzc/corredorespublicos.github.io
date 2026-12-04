@@ -241,3 +241,5 @@ grant execute on function public.agenda() to authenticated;
 --   cada uno ve/cancela la suya, el administrador ve todas
 --   bucket público "cursos" (imágenes; sube y borra sólo el administrador)
 --   función enviar-curso: invitación por email a los aprobados (sólo administrador)
+-- Editar datos (migración admin_edita_datos_colegiado): disparador privado.proteger_identidad;
+--   nombre, apellido y matrícula sólo los cambia el administrador.

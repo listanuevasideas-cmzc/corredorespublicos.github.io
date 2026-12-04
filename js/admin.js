@@ -142,6 +142,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         if (p.estado === "aprobado" && p.rol !== "admin") acciones.push(`<select class="input perfil-sel" data-perfil="${p.id}" aria-label="Perfil de ${u.esc(nombre)}">
           <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Colegiado</option>
           <option value="colaborador"${p.ver_agenda ? " selected" : ""}>Colaborador</option></select>`);
+        acciones.push(`<button class="btn sm ghost" data-acc="editarperfil" data-id="${p.id}">Editar datos</button>`);
         if (p.oculto_agenda) acciones.push(`<button class="btn sm ghost" data-acc="mostrar" data-id="${p.id}">Volver a la agenda</button>`);
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
         return `<li class="adm-row">
@@ -292,6 +293,19 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       ocultar: [{ oculto_agenda: true }, `${nombreP} salió de la agenda.`],
       suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`]
     };
+    if (acc === "editarperfil") {
+      return abrirForm("Editar datos del colegiado", [
+        { k: "nombre", label: "Nombre", req: true },
+        { k: "apellido", label: "Apellido", req: true },
+        { k: "matricula", label: "Matrícula", req: true },
+        { k: "partido", label: "Partido", opciones: cfg.partidos },
+        { k: "telefono", label: "Celular", tipo: "tel" }
+      ], p, async ({ id: pid, ...datos }) => {
+        const { error } = await A.setPerfil(pid, datos);
+        if (error) return "No se pudo guardar: " + error.message;
+        toast("Datos guardados."); await contadores(); await mostrar(); refrescar();
+      });
+    }
     if (cambiosPerfil[acc]) {
       if (acc === "ocultar" && !confirm(`¿Eliminar a ${nombreP} de la agenda? Su cuenta sigue activa.`)) return;
       if ((acc === "rechazar" || acc === "suspender") && !confirm(`¿${acc === "rechazar" ? "Rechazar" : "Quitar el acceso a"} ${nombreP}?`)) return;
