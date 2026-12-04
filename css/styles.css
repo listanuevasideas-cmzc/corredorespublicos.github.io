@@ -295,6 +295,7 @@ textarea.input { min-height: 130px; resize: vertical; }
 .btn.sm.wa { background: #0f7a4d; border-color: #0f7a4d; color: #fff; }
 .btn.sm.wa:hover { background: #0b623e; color: #fff; }
 .toolbar select.con-partido { flex: 0 1 220px; width: auto; }
+.form [hidden] { display: none; }
 .solo-cel { display: none; }
 .scrim { display: none; }
 [hidden] { display: none !important; }

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261205c">
+  <link rel="stylesheet" href="css/styles.css?v=20261205d">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -84,24 +84,32 @@
         <div class="calc-grid">
           <div class="calc-col">
           <form class="panel calc form" id="calcAlq" novalidate>
-            <div><h2>Actualización de alquiler</h2><p>Con el IPC oficial del INDEC o con el índice que cargues.</p></div>
+            <div><h2>Actualización de alquiler</h2><p>Con el índice oficial que diga el contrato.</p></div>
             <div class="field"><label for="aMonto">Alquiler vigente ($)</label><input class="input" id="aMonto" inputmode="decimal" placeholder="Ej: 450000"></div>
-            <div class="row">
-              <div class="field"><label for="aMesIni">IPC: mes base</label><select class="input" id="aMesIni" disabled><option value="">Cargando…</option></select></div>
-              <div class="field"><label for="aMesFin">IPC: mes final</label><select class="input" id="aMesFin" disabled><option value="">Cargando…</option></select></div>
+            <div class="field"><label for="aIndice">Índice</label><select class="input" id="aIndice">
+              <option value="ipc" selected>IPC · Precios al consumidor (INDEC)</option>
+              <option value="icl">ICL · Contratos de Locación (BCRA)</option>
+              <option value="cer">CER · Estabilización de Referencia (BCRA)</option>
+              <option value="uva">UVA · Unidad de Valor Adquisitivo (BCRA)</option>
+              <option value="manual">Otro: cargar los valores a mano</option>
+            </select></div>
+            <div class="row" id="aMeses">
+              <div class="field"><label for="aMesIni">Mes base</label><select class="input" id="aMesIni" disabled><option value="">Cargando…</option></select></div>
+              <div class="field"><label for="aMesFin">Mes final</label><select class="input" id="aMesFin" disabled><option value="">Cargando…</option></select></div>
             </div>
-            <div class="hint" id="aFuente">Buscando el IPC oficial…</div>
-            <div class="result" id="aRes"></div>
-            <details class="mas" id="aManual">
-              <summary>Usar otro índice (ICL, CasaPropia, etc.)</summary>
-              <div class="form">
-                <div class="row">
-                  <div class="field"><label for="aIni">Índice al inicio</label><input class="input" id="aIni" inputmode="decimal" placeholder="Ej: 18,52"></div>
-                  <div class="field"><label for="aFin">Índice al final</label><input class="input" id="aFin" inputmode="decimal" placeholder="Ej: 23,10"></div>
-                </div>
-                <div class="field"><label for="aPct">…o variación directa (%)</label><input class="input" id="aPct" inputmode="decimal" placeholder="Si no tenés los índices"></div>
+            <div class="row" id="aFechas" hidden>
+              <div class="field"><label for="aFecIni">Fecha base</label><input class="input" id="aFecIni" type="date"></div>
+              <div class="field"><label for="aFecFin">Fecha final</label><input class="input" id="aFecFin" type="date"></div>
+            </div>
+            <div class="form" id="aManual" hidden>
+              <div class="row">
+                <div class="field"><label for="aIni">Índice al inicio</label><input class="input" id="aIni" inputmode="decimal" placeholder="Ej: 18,52"></div>
+                <div class="field"><label for="aFin">Índice al final</label><input class="input" id="aFin" inputmode="decimal" placeholder="Ej: 23,10"></div>
               </div>
-            </details>
+              <div class="field"><label for="aPct">…o variación directa (%)</label><input class="input" id="aPct" inputmode="decimal" placeholder="Si no tenés los índices"></div>
+            </div>
+            <div class="hint" id="aFuente"></div>
+            <div class="result" id="aRes"></div>
           </form>
 
           <form class="panel calc form" id="calcHon" novalidate>
@@ -246,10 +254,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261205c"></script>
-<script src="js/icons.js?v=20261205c"></script>
-<script src="js/api.js?v=20261205c"></script>
-<script src="js/admin.js?v=20261205c"></script>
-<script src="js/panel.js?v=20261205c"></script>
+<script src="js/config.js?v=20261205d"></script>
+<script src="js/icons.js?v=20261205d"></script>
+<script src="js/api.js?v=20261205d"></script>
+<script src="js/admin.js?v=20261205d"></script>
+<script src="js/panel.js?v=20261205d"></script>
 </body>
 </html>

@@ -175,14 +175,73 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     $("#pRes").innerHTML = line(`${cuando(0)} (actual)`, money(m)) + filas + line(`Total estimado en ${plazo} meses`, money(total), "total");
   };
-  const alq = () => {
-    const m = num($("#aMonto").value), i = num($("#aIni").value), f = num($("#aFin").value), pDir = num($("#aPct").value);
-    const pct = i > 0 && f > 0 ? (f / i - 1) * 100 : pDir;
-    if (!(m > 0) || isNaN(pct)) { $("#aRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler y los índices (o la variación).</span>'; return; }
-    if ($("#aMesIni").value && +$("#aMesFin").selectedIndex >= +$("#aMesIni").selectedIndex) { $("#aRes").innerHTML = '<span class="muted" style="font-size:.9rem">El mes final tiene que ser posterior al mes base.</span>'; return; }
+  /* ---------- Actualización por índice ---------- */
+  const IPC = { datos: null, error: false };            // [[fecha, valor], …] del INDEC, más nuevo primero
+  const BCRA = { icl: 40, cer: 30, uva: 31 };           // números de serie en la API del BCRA
+  const cache = {};
+  // Los datos no se guardan: se vuelven a pedir a la fuente pasado este tiempo (y sin usar la caché del navegador)
+  const VIGENCIA = 10 * 60 * 1000;
+  const diaCorto = (iso) => new Date(iso + "T12:00").toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const mesLargo = (iso) => { const t = new Date(iso + "T12:00").toLocaleDateString("es-AR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+  const aviso = (t) => { $("#aRes").innerHTML = `<span class="muted" style="font-size:.9rem">${t}</span>`; };
+  const resultado = (m, pct, detalle) => {
     const n = m * (1 + pct / 100);
-    $("#aRes").innerHTML = line("Variación aplicada", pct.toLocaleString("es-AR", { maximumFractionDigits: 2 }) + " %") + line("Aumento", money(n - m)) + line("Nuevo alquiler", money(n), "total");
+    $("#aRes").innerHTML = (detalle || "") + line("Variación aplicada", pct.toLocaleString("es-AR", { maximumFractionDigits: 2 }) + " %") + line("Aumento", money(n - m)) + line("Nuevo alquiler", money(n), "total");
   };
+  // Valor del BCRA vigente en una fecha (o el último anterior, hasta 10 días)
+  const valorBCRA = async (id, fecha) => {
+    const clave = id + "|" + fecha;
+    if (!cache[clave] || Date.now() - cache[clave].t > VIGENCIA) {
+      const d = new Date(fecha + "T12:00"); d.setDate(d.getDate() - 10);
+      cache[clave] = { t: Date.now(), p: fetch(`https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/${id}?desde=${d.toISOString().slice(0, 10)}&hasta=${fecha}`, { cache: "no-store" })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(x => (x.results?.[0]?.detalle || []).slice().sort((p, q) => q.fecha.localeCompare(p.fecha))[0] || null)
+        .catch((e) => { delete cache[clave]; throw e; }) };
+    }
+    return cache[clave].p;
+  };
+  let turno = 0;
+  const alq = async () => {
+    const mio = ++turno, ix = $("#aIndice").value, m = num($("#aMonto").value), nota = $("#aFuente");
+    $("#aMeses").hidden = ix !== "ipc"; $("#aFechas").hidden = !BCRA[ix]; $("#aManual").hidden = ix !== "manual";
+
+    if (ix === "manual") {
+      nota.textContent = "Para índices sin consulta automática (por ejemplo CasaPropia o CVS).";
+      const i = num($("#aIni").value), f = num($("#aFin").value), pct = i > 0 && f > 0 ? (f / i - 1) * 100 : num($("#aPct").value);
+      if (!(m > 0) || isNaN(pct)) return aviso("Ingresá el alquiler y los índices (o la variación).");
+      return resultado(m, pct);
+    }
+    if (ix === "ipc") {
+      if (IPC.error) { nota.textContent = ""; return aviso("No se pudo consultar el IPC oficial. Probá más tarde o elegí “Otro”."); }
+      if (!IPC.datos) { nota.textContent = ""; return aviso("Buscando el IPC oficial…"); }
+      nota.innerHTML = `IPC nacional del INDEC, publicado hasta <b>${u.esc(mesLargo(IPC.datos[0][0]))}</b>. <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" rel="noopener">Ver en INDEC</a>`;
+      const ini = $("#aMesIni"), fin = $("#aMesFin");
+      if (!(m > 0)) return aviso("Ingresá el alquiler vigente.");
+      if (!ini.value || !fin.value) return aviso("Elegí el mes base y el mes final.");
+      if (fin.selectedIndex >= ini.selectedIndex) return aviso("El mes final tiene que ser posterior al mes base.");
+      return resultado(m, (+fin.value / +ini.value - 1) * 100);
+    }
+    nota.innerHTML = `${ix.toUpperCase()} diario publicado por el BCRA. <a href="https://www.bcra.gob.ar/PublicacionesEstadisticas/Principales_variables.asp" target="_blank" rel="noopener">Ver en BCRA</a>`;
+    const f1 = $("#aFecIni").value, f2 = $("#aFecFin").value;
+    if (!(m > 0)) return aviso("Ingresá el alquiler vigente.");
+    if (!f1 || !f2) return aviso("Elegí la fecha base y la fecha final.");
+    if (f2 <= f1) return aviso("La fecha final tiene que ser posterior a la fecha base.");
+    aviso("Consultando el BCRA…");
+    try {
+      const [v1, v2] = await Promise.all([valorBCRA(BCRA[ix], f1), valorBCRA(BCRA[ix], f2)]);
+      if (mio !== turno) return;                         // llegó tarde: ya se cambió algún dato
+      if (!v1 || !v2) return aviso("No hay valor publicado para alguna de las fechas elegidas.");
+      const val = (v) => line(`${ix.toUpperCase()} al ${diaCorto(v.fecha)}`, v.valor.toLocaleString("es-AR", { maximumFractionDigits: 4 }));
+      resultado(m, (v2.valor / v1.valor - 1) * 100, val(v1) + val(v2));
+    } catch (e) {
+      if (mio === turno) aviso("No se pudo consultar el BCRA. Probá más tarde o elegí “Otro”.");
+    }
+  };
+  // Fechas sugeridas: de hace tres meses a hoy
+  const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const hoyD = new Date();
+  $("#aFecFin").value = isoLocal(hoyD);
+  $("#aFecIni").value = isoLocal(new Date(hoyD.getFullYear(), hoyD.getMonth() - 3, Math.min(hoyD.getDate(), 28)));
   const fechas = () => {
     const ini = $("#fIni").value, dur = parseInt($("#fDur").value, 10), cada = +$("#fCada").value;
     if (!ini || !(dur > 0)) { $("#fRes").innerHTML = '<span class="muted" style="font-size:.9rem">Elegí la fecha de inicio.</span>'; return; }
@@ -201,40 +260,53 @@ document.addEventListener("DOMContentLoaded", async () => {
   [["#calcHon", hon], ["#calcAlq", alq], ["#calcEst", proyectar], ["#calcFechas", fechas]].forEach(([s, fn]) => { const el = $(s); el.addEventListener("input", fn); el.addEventListener("change", fn); el.addEventListener("submit", e => e.preventDefault()); fn(); });
 
   /* ---------- IPC oficial (INDEC, publicado en datos.gob.ar) ---------- */
-  (async () => {
-    const ini = $("#aMesIni"), fin = $("#aMesFin"), nota = $("#aFuente");
-    const mes = (iso) => { const t = new Date(iso + "T12:00").toLocaleDateString("es-AR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+  let ipcPedido = 0, infPropia = false;
+  $("#pInf").addEventListener("input", () => { infPropia = true; });
+  const cargarIPC = async () => {
+    ipcPedido = Date.now();
+    const ini = $("#aMesIni"), fin = $("#aMesFin");
+    // Al refrescar se respetan los meses ya elegidos
+    const elegido = (sel) => IPC.datos && sel.selectedIndex > 0 ? IPC.datos[sel.selectedIndex - 1][0] : null;
+    const antesIni = elegido(ini), antesFin = elegido(fin);
     try {
-      const r = await fetch("https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&sort=desc&limit=72&format=json");
+      const r = await fetch("https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&sort=desc&limit=72&format=json", { cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       const datos = (await r.json()).data.filter(d => d[1] > 0);
       if (!datos.length) throw new Error("sin datos");
-      const opciones = datos.map(([f, v]) => `<option value="${Number(v)}">${u.esc(mes(f))}</option>`).join("");
+      IPC.datos = datos;
+      const opciones = datos.map(([f, v]) => `<option value="${Number(v)}">${u.esc(mesLargo(f))}</option>`).join("");
       ini.innerHTML = '<option value="">Elegir…</option>' + opciones;
       fin.innerHTML = '<option value="">Elegir…</option>' + opciones;
       fin.selectedIndex = 1;
       ini.selectedIndex = Math.min(4, datos.length); // por defecto, los últimos 3 meses
+      const pos = (f) => datos.findIndex(d => d[0] === f) + 1;
+      if (antesIni && pos(antesIni)) ini.selectedIndex = pos(antesIni);
+      if (antesFin && pos(antesFin)) fin.selectedIndex = pos(antesFin);
+      IPC.error = false;
       ini.disabled = fin.disabled = false;
       // Inflación sugerida: promedio mensual de los últimos 3 meses publicados
-      if (datos.length > 3 && !$("#pInf").value) {
+      if (datos.length > 3 && !infPropia) {
         const prom = (Math.pow(datos[0][1] / datos[3][1], 1 / 3) - 1) * 100;
         $("#pInf").value = prom.toFixed(2).replace(".", ",");
         $("#pInfNota").textContent = "Inflación sugerida: promedio de los últimos 3 meses del IPC. Se puede cambiar.";
         proyectar();
       }
-      nota.innerHTML = `IPC nacional del INDEC, publicado hasta <b>${u.esc(mes(datos[0][0]))}</b>. <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" rel="noopener">Ver en INDEC</a>`;
-      const poner = (sel, campo) => { campo.value = sel.value ? sel.value.replace(".", ",") : ""; };
-      const usar = () => { poner(ini, $("#aIni")); poner(fin, $("#aFin")); $("#aPct").value = ""; alq(); };
-      ini.addEventListener("change", usar); fin.addEventListener("change", usar);
-      if (!$("#aIni").value && !$("#aFin").value && !$("#aPct").value) usar();
-      // Si se escribe a mano (otro índice), los meses dejan de aplicar
-      ["#aIni", "#aFin", "#aPct"].forEach(s => $(s).addEventListener("input", () => { ini.value = fin.value = ""; }));
     } catch (e) {
-      ini.innerHTML = fin.innerHTML = '<option value="">No disponible</option>';
-      nota.textContent = "No se pudo consultar el IPC oficial. Cargá los índices a mano.";
-      $("#aManual").open = true;
+      if (!IPC.datos) {                                  // si ya había datos, se conservan
+        IPC.error = true;
+        ini.innerHTML = fin.innerHTML = '<option value="">No disponible</option>';
+      }
     }
-  })();
+    alq();
+  };
+  cargarIPC();
+  // Si el panel queda abierto: al volver a la pestaña o a Calculadoras se consulta de nuevo
+  const refrescarIndices = () => {
+    if (document.visibilityState !== "visible" || location.hash !== "#calculadoras" || Date.now() - ipcPedido < VIGENCIA) return;
+    cargarIPC();
+  };
+  document.addEventListener("visibilitychange", refrescarIndices);
+  addEventListener("hashchange", refrescarIndices);
 
   /* ---------- Consultas ---------- */
   $("#consForm").addEventListener("submit", async (e) => {
