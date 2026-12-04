@@ -147,26 +147,54 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   }
 
   // Contactos = registrados en el sitio (automáticos) + los cargados a mano: lo mismo que alimenta la agenda
+  const filtroC = { texto: "", tipo: "todos", partido: "" };
+  const sinAcentos = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const nom = (p) => [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)";
+  const whatsapp = (tel) => tel ? `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(tel)}" target="_blank" rel="noopener">Contactar por WhatsApp</a>` : "";
+  let items = [];
+
   async function vistaContactos() {
     const T = TABLAS.contactos;
     body.innerHTML = '<div class="panel empty">Cargando…</div>';
     const { data } = await A.todas("contactos", T.orden, T.asc);
     filas = data;
-    const nom = (p) => [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)";
-    const items = [
-      ...perfiles.filter(p => p.estado !== "rechazado").map(p => ({ orden: nom(p), html: `<li class="adm-row"><div class="adm-main">
+    items = [
+      ...perfiles.filter(p => p.estado !== "rechazado").map(p => ({
+        orden: nom(p), tipo: "registrado", oculto: !!p.oculto_agenda, partido: p.partido || "",
+        texto: sinAcentos([nom(p), p.telefono, p.email, p.matricula, p.partido].join(" ")),
+        html: `<li class="adm-row"><div class="adm-main">
           <div class="t">${u.esc(nom(p))} <span class="tag sand">${p.estado === "pendiente" ? "Pendiente de verificación" : "Registrado"}</span>${p.oculto_agenda ? ' <span class="tag warn">Fuera de la agenda</span>' : ""}</div>
           <div class="s">${[p.telefono, p.email, p.matricula ? "Matrícula " + p.matricula : "", p.partido].filter(Boolean).map(u.esc).join(" · ")}</div></div>
-          <div class="adm-acc">${p.oculto_agenda
+          <div class="adm-acc">${whatsapp(p.telefono)}${p.oculto_agenda
             ? `<button class="btn sm ghost" data-acc="mostrar" data-id="${p.id}">Volver a la agenda</button>`
             : `<button class="btn sm ghost danger" data-acc="ocultar" data-id="${p.id}">Eliminar</button>`}</div></li>` })),
-      ...filas.map(f => ({ orden: f.nombre, html: `<li class="adm-row"><div class="adm-main">${T.fila(f)}</div>
-          <div class="adm-acc"><button class="btn sm ghost" data-acc="editar" data-id="${f.id}">Editar</button><button class="btn sm ghost danger" data-acc="borrar" data-id="${f.id}">Eliminar</button></div></li>` }))
+      ...filas.map(f => ({
+        orden: f.nombre, tipo: "manual", oculto: false, partido: "",
+        texto: sinAcentos([f.nombre, f.telefono, f.email, f.etiqueta, f.notas].join(" ")),
+        html: `<li class="adm-row"><div class="adm-main">${T.fila(f)}</div>
+          <div class="adm-acc">${whatsapp(f.telefono)}<button class="btn sm ghost" data-acc="editar" data-id="${f.id}">Editar</button><button class="btn sm ghost danger" data-acc="borrar" data-id="${f.id}">Eliminar</button></div></li>` }))
     ].sort((a, b) => a.orden.localeCompare(b.orden, "es"));
+    const partidos = [...new Set(items.map(x => x.partido).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+    if (!partidos.includes(filtroC.partido)) filtroC.partido = "";
     body.innerHTML = `
       <div class="toolbar"><button class="btn sm" data-acc="nuevo">+ ${T.nuevo}</button></div>
-      <div class="panel"><ul class="list adm-list">${items.map(i => i.html).join("") || '<li class="empty">Todavía no hay contactos.</li>'}</ul></div>
+      <div class="toolbar"><input class="input" id="conBuscar" type="search" placeholder="Buscar por nombre, teléfono, email o matrícula" aria-label="Buscar contacto" value="${u.esc(filtroC.texto)}">
+        <select class="input con-partido" id="conPartido" aria-label="Filtrar por partido"><option value="">Todos los partidos</option>${partidos.map(x => `<option${x === filtroC.partido ? " selected" : ""}>${u.esc(x)}</option>`).join("")}</select></div>
+      <div class="toolbar" id="conTipos"></div>
+      <div class="panel"><ul class="list adm-list" id="conLista"></ul></div>
       <p class="note">Los registrados en el sitio aparecen solos. “Eliminar” los saca de la agenda, pero su cuenta sigue activa.</p>`;
+    $("#conBuscar").oninput = (e) => { filtroC.texto = e.target.value; pintarContactos(); };
+    $("#conPartido").onchange = (e) => { filtroC.partido = e.target.value; pintarContactos(); };
+    pintarContactos();
+  }
+
+  function pintarContactos() {
+    const grupos = { todos: ["Todos", () => true], registrado: ["Registrados", x => x.tipo === "registrado"], manual: ["Agregados a mano", x => x.tipo === "manual"], oculto: ["Fuera de la agenda", x => x.oculto] };
+    const q = sinAcentos(filtroC.texto.trim());
+    const base = items.filter(x => (!q || x.texto.includes(q)) && (!filtroC.partido || x.partido === filtroC.partido));
+    $("#conTipos").innerHTML = Object.entries(grupos).map(([k, [l, f]]) => `<button class="chip" data-tipo="${k}" aria-pressed="${filtroC.tipo === k}">${l} <span class="muted">${base.filter(f).length}</span></button>`).join("");
+    const lista = base.filter(grupos[filtroC.tipo][1]);
+    $("#conLista").innerHTML = lista.map(x => x.html).join("") || `<li class="empty">${items.length ? "No hay coincidencias." : "Todavía no hay contactos."}</li>`;
   }
 
   function vistaMensajes() {
@@ -199,6 +227,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   body.addEventListener("click", async (e) => {
     const fb = e.target.closest("[data-filtro]");
     if (fb) { filtro = fb.dataset.filtro; return vistaColegiados(); }
+    const ft = e.target.closest("[data-tipo]");
+    if (ft) { filtroC.tipo = ft.dataset.tipo; return pintarContactos(); }
     const b = e.target.closest("[data-acc]"); if (!b) return;
     const acc = b.dataset.acc, id = b.dataset.id;
 

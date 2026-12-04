@@ -292,6 +292,9 @@ textarea.input { min-height: 130px; resize: vertical; }
 .pass-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: pointer; }
 .pass-eye:hover { color: var(--ink); }
 .pass-eye svg { width: 20px; height: 20px; }
+.btn.sm.wa { background: #0f7a4d; border-color: #0f7a4d; color: #fff; }
+.btn.sm.wa:hover { background: #0b623e; color: #fff; }
+.toolbar select.con-partido { flex: 0 1 220px; width: auto; }
 .solo-cel { display: none; }
 .scrim { display: none; }
 [hidden] { display: none !important; }
