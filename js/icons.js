@@ -9,6 +9,8 @@
     calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     news: '<path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M10.6 5.1A10 10 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.600 6.600C3.700 8.500 2 12 2 12s3.500 7 10 7a9.700 9.700 0 0 0 5.400-1.600M9.900 9.900a3 3 0 0 0 4.200 4.200M3 3l18 18"/>',
     shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -33,3 +35,23 @@
   document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin", svg));
   window.ico = (n, cls) => `<svg class="${cls || ""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 })();
+
+/* Botón para ver u ocultar cada contraseña */
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    const caja = document.createElement("div"), b = document.createElement("button");
+    caja.className = "pass-box"; b.type = "button"; b.className = "pass-eye";
+    input.replaceWith(caja); caja.append(input, b);
+    const poner = (ver) => {
+      input.type = ver ? "text" : "password";
+      b.innerHTML = `<svg><use href="#i-${ver ? "eyeoff" : "eye"}"/></svg>`;
+      b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Ver contraseña");
+      b.title = b.getAttribute("aria-label");
+    };
+    b.addEventListener("click", () => poner(input.type === "password"));
+    // Al enviar o limpiar el formulario vuelve a quedar oculta
+    input.form?.addEventListener("submit", () => poner(false));
+    input.form?.addEventListener("reset", () => poner(false));
+    poner(false);
+  });
+});
