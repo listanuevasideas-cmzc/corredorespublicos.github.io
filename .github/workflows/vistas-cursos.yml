@@ -1,0 +1,32 @@
+name: Vistas previas de cursos
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/vistas_cursos.py", ".github/workflows/vistas-cursos.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: vistas-cursos
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/vistas_cursos.py
+      - name: Publicar si hubo cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A curso
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vistas previas de cursos"
+          git pull --rebase
+          git push
+          # Los cambios hechos por este proceso no publican solos: se pide la publicación
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

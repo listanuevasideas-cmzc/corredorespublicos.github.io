@@ -243,3 +243,5 @@ grant execute on function public.agenda() to authenticated;
 --   función enviar-curso: invitación por email a los aprobados (sólo administrador)
 -- Editar datos (migración admin_edita_datos_colegiado): disparador privado.proteger_identidad;
 --   nombre, apellido y matrícula sólo los cambia el administrador.
+-- Vista previa al compartir (migración cursos_publicos_vista_previa): public.cursos_publicos(), ejecutable sin sesión,
+--   devuelve id, título, fecha, modalidad e imagen. La usa scripts/vistas_cursos.py desde GitHub Actions.

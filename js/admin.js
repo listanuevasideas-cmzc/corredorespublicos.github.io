@@ -117,7 +117,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         { k: "encabezado", label: "Encabezado", tipo: "area", rows: 5, hint: "Texto de presentación del curso. Se ve en el formulario de inscripción y en el email." },
         { k: "imagen", label: "Imagen del curso", tipo: "imagen" }
       ],
-      fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad || "")}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}${e.enviado ? " · Enviado por email el " + u.fecha(e.enviado, { day: "numeric", month: "short" }) : ""}</div>`,
+      fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad || "")}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}${new Date(e.fecha) > new Date() ? (conVista.has(e.id) ? " · Vista previa lista" : " · Vista previa en preparación") : ""}${e.enviado ? " · Enviado por email el " + u.fecha(e.enviado, { day: "numeric", month: "short" }) : ""}</div>`,
       acciones: (e) => `<button class="btn sm" data-acc="inscriptos" data-id="${e.id}">Inscriptos (${inscripciones.filter(i => i.evento_id === e.id).length})</button>${new Date(e.fecha) > new Date() ? `<button class="btn sm ghost" data-acc="prueba" data-id="${e.id}">Enviarme una prueba</button><button class="btn sm ghost" data-acc="enviar" data-id="${e.id}"><svg><use href="#i-mail"/></svg>Enviar por email</button><button class="btn sm ghost" data-acc="copiar" data-id="${e.id}">Copiar link</button>` : ""}`
     }
   };
@@ -163,7 +163,10 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     body.innerHTML = '<div class="panel empty">Cargando…</div>';
     const { data } = await A.todas(nombre, T.orden, T.asc);
     filas = data;
-    if (nombre === "eventos") inscripciones = (await A.inscripciones()).data;
+    if (nombre === "eventos") {
+      inscripciones = (await A.inscripciones()).data;
+      await buscarVistas(filas.filter(f => new Date(f.fecha) > new Date()));
+    }
     body.innerHTML = `
       <div class="toolbar"><button class="btn sm" data-acc="nuevo">+ ${T.nuevo}</button></div>
       <div class="panel"><ul class="list adm-list">${filas.map(f => `<li class="adm-row"><div class="adm-main">${T.fila(f)}</div>
@@ -173,7 +176,12 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
 
   /* ---------- Inscriptos a un curso ---------- */
   // curso.html tiene los datos de vista previa para WhatsApp y de ahí pasa al formulario
-  const linkCurso = (ev) => `${SITIO}curso.html?c=${ev.id}`;
+  // curso/N.html lo arma GitHub con título e imagen del curso; hasta que exista se usa el link genérico
+  const conVista = new Set();
+  const linkCurso = (ev) => conVista.has(ev.id) ? `${SITIO}curso/${ev.id}.html` : `${SITIO}curso.html?c=${ev.id}`;
+  const buscarVistas = (lista) => Promise.all(lista.map(async (ev) => {
+    try { if ((await fetch(`${SITIO}curso/${ev.id}.html`, { method: "HEAD", cache: "no-store" })).ok) conVista.add(ev.id); } catch (e) {}
+  }));
   const waCurso = (ev, x, recordatorio) => {
     if (!x.telefono) return '<span class="muted">Sin celular cargado</span>';
     const cuando = `${u.fecha(ev.fecha, { weekday: "long", day: "numeric", month: "long" })} a las ${u.hora(ev.fecha)} h`;
