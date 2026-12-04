@@ -75,6 +75,17 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
 
   /* ---------- Definición de las tablas de contenido ---------- */
   const TABLAS = {
+    contactos: {
+      titulo: "Contactos", nuevo: "Nuevo contacto", orden: "nombre", asc: true,
+      campos: [
+        { k: "nombre", label: "Nombre y apellido", req: true },
+        { k: "telefono", label: "Teléfono", tipo: "tel" },
+        { k: "email", label: "Email", tipo: "email" },
+        { k: "etiqueta", label: "Etiqueta", opciones: ["Colegio", "Proveedor", "Profesional", "Organismo", "Prensa"] },
+        { k: "notas", label: "Notas", tipo: "area", rows: 3 }
+      ],
+      fila: (c) => `<div class="t">${u.esc(c.nombre)} ${c.etiqueta ? `<span class="tag sand">${u.esc(c.etiqueta)}</span>` : ""}</div><div class="s">${[c.telefono, c.email].filter(Boolean).map(u.esc).join(" · ")}</div>`
+    },
     novedades: {
       titulo: "Novedades", nuevo: "Nueva novedad", orden: "fecha",
       campos: [
@@ -117,13 +128,13 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         if (p.estado !== "aprobado") acciones.push(`<button class="btn sm" data-acc="aprobar" data-id="${p.id}">Aprobar</button>`);
         if (p.estado === "pendiente") acciones.push(`<button class="btn sm ghost" data-acc="rechazar" data-id="${p.id}">Rechazar</button>`);
         if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al Espacio Colegiados ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegiados de Nuevas Ideas:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\nNuevas Ideas`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
-        if (p.estado === "aprobado" && !yo) acciones.push(p.rol === "admin"
-          ? `<button class="btn sm ghost" data-acc="quitaradmin" data-id="${p.id}">Quitar admin</button>`
-          : `<button class="btn sm ghost" data-acc="haceradmin" data-id="${p.id}">Hacer admin</button>`);
+        if (p.estado === "aprobado" && !yo) acciones.push(p.ver_agenda
+          ? `<button class="btn sm ghost" data-acc="quitaragenda" data-id="${p.id}">Quitar agenda</button>`
+          : `<button class="btn sm ghost" data-acc="daragenda" data-id="${p.id}">Dar agenda</button>`);
         if (p.estado === "aprobado" && !yo) acciones.push(`<button class="btn sm ghost" data-acc="suspender" data-id="${p.id}">Quitar acceso</button>`);
         return `<li class="adm-row">
           <div class="adm-main">
-            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Admin</span>' : ""} <span class="tag ${cls}">${txt}</span></div>
+            <div class="t">${u.esc(nombre)} ${p.rol === "admin" ? '<span class="tag">Admin</span>' : ""} ${p.ver_agenda ? '<span class="tag sand">Agenda</span>' : ""} <span class="tag ${cls}">${txt}</span></div>
             <div class="s">Matrícula <b>${u.esc(p.matricula || "—")}</b> · ${u.esc(p.partido || "—")} · ${u.esc(p.email || "")}${p.telefono ? " · " + u.esc(p.telefono) : ""} · registrado el ${u.fecha(p.creado, { day: "numeric", month: "short", year: "numeric" })}</div>
           </div>
           <div class="adm-acc">${acciones.join("")}</div>
@@ -184,13 +195,13 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const cambiosPerfil = {
       aprobar: [{ estado: "aprobado" }, `${nombreP} aprobado/a. Tocá “Avisar” para mandarle el email.`],
       rechazar: [{ estado: "rechazado" }, `${nombreP} rechazado/a.`],
-      suspender: [{ estado: "rechazado", rol: "colegiado" }, `Se quitó el acceso a ${nombreP}.`],
-      haceradmin: [{ rol: "admin" }, `${nombreP} ahora es administrador/a.`],
-      quitaradmin: [{ rol: "colegiado" }, `${nombreP} ya no es administrador/a.`]
+      suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`],
+      daragenda: [{ ver_agenda: true }, `${nombreP} ya puede ver la agenda.`],
+      quitaragenda: [{ ver_agenda: false }, `${nombreP} ya no ve la agenda.`]
     };
     if (cambiosPerfil[acc]) {
       if ((acc === "rechazar" || acc === "suspender") && !confirm(`¿${acc === "rechazar" ? "Rechazar" : "Quitar el acceso a"} ${nombreP}?`)) return;
-      if (acc === "haceradmin" && !confirm(`¿Hacer administrador/a a ${nombreP}? Va a poder aprobar colegiados y editar todo el contenido.`)) return;
+      if (acc === "daragenda" && !confirm(`¿Dar acceso a la agenda a ${nombreP}? Va a ver teléfonos y emails de todos los contactos.`)) return;
       b.disabled = true;
       const { error } = await A.setPerfil(id, cambiosPerfil[acc][0]);
       if (fallo(error)) { b.disabled = false; return; }
@@ -210,7 +221,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       toast("Mensaje borrado."); await contadores(); return vistaMensajes();
     }
 
-    // Contenido (novedades / eventos)
+    // Contenido (novedades / eventos / contactos)
     const T = TABLAS[tab]; if (!T) return;
     if (acc === "nuevo" || acc === "editar") {
       const fila = acc === "editar" ? filas.find(f => String(f.id) === id) : null;
@@ -222,7 +233,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     }
     if (acc === "borrar") {
       const fila = filas.find(f => String(f.id) === id);
-      if (!confirm(`¿Borrar “${fila?.titulo}”? No se puede deshacer.`)) return;
+      if (!confirm(`¿Borrar “${fila?.titulo || fila?.nombre}”? No se puede deshacer.`)) return;
       if (fallo((await A.borrar(tab, Number(id))).error)) return;
       toast("Borrado."); await vistaTabla(tab); refrescar();
     }

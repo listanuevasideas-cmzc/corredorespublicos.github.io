@@ -39,6 +39,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const esAdmin = p.rol === "admin" && !!NI.admin;
   const views = ["inicio", "novedades", "modelos", "calculadoras", "capacitaciones", "consultas", "perfil"].concat(esAdmin ? ["admin"] : []);
   if (esAdmin) document.querySelectorAll("[data-admin]").forEach(el => el.hidden = false);
+  const conAgenda = esAdmin || p.ver_agenda === true;
+  if (conAgenda) { views.push("agenda"); document.querySelectorAll("[data-agenda]").forEach(el => el.hidden = false); }
   const side = $("#sidebar"), scrim = $("#scrim");
   const closeSide = () => { side.classList.remove("open"); scrim.classList.remove("show"); };
   $("#openSide").onclick = () => { side.classList.add("open"); scrim.classList.add("show"); };
@@ -63,6 +65,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   const dateChip = (iso) => { const d = new Date(iso); return `<div class="date-chip"><span>${d.toLocaleDateString("es-AR", { month: "short" }).replace(".", "")}</span><b>${d.getDate()}</b></div>`; };
   const empty = (t) => `<li class="empty">${t}</li>`;
 
+  /* ---------- Agenda ---------- */
+  let contactos = [], agError = false;
+  const sinAcentos = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const renderAgenda = () => {
+    const q = sinAcentos($("#agBuscar").value.trim());
+    const lista = contactos.filter(c => !q || sinAcentos([c.nombre, c.telefono, c.email, c.matricula, c.partido, c.etiqueta, c.notas].join(" ")).includes(q));
+    const tel = (t) => `<a href="tel:${u.esc(t.replace(/[^\d+]/g, ""))}">${u.esc(t)}</a>`;
+    $("#agLista").innerHTML = agError ? empty("No se pudo cargar la agenda.") : lista.map(c => `<li class="adm-row"><div class="adm-main">
+      <div class="t">${u.esc(c.nombre || "(sin nombre)")} ${c.etiqueta ? `<span class="tag sand">${u.esc(c.etiqueta)}</span>` : ""}</div>
+      <div class="s">${[c.telefono ? tel(c.telefono) : "", c.email ? `<a href="mailto:${encodeURIComponent(c.email)}">${u.esc(c.email)}</a>` : "", c.matricula ? "Matrícula " + u.esc(c.matricula) : "", u.esc(c.partido || "")].filter(Boolean).join(" · ")}</div>
+      ${c.notas ? `<div class="s">${u.esc(c.notas)}</div>` : ""}</div></li>`).join("") || empty(contactos.length ? "No hay coincidencias." : "La agenda está vacía.");
+  };
+  $("#agBuscar").addEventListener("input", renderAgenda);
+  const cargarAgenda = async () => {
+    if (!conAgenda) return;
+    const { data, error } = await NI.agenda();
+    contactos = data; agError = !!error; renderAgenda();
+  };
+
   // Carga (y recarga después de cambios en Administración)
   const cargarContenido = async () => {
     [news, events] = await Promise.all([NI.novedades({}), NI.eventos()]);
@@ -81,8 +102,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
   };
-  await cargarContenido();
-  if (esAdmin && window.initAdmin) window.initAdmin({ user, perfil: p, refrescar: cargarContenido });
+  await Promise.all([cargarContenido(), cargarAgenda()]);
+  if (esAdmin && window.initAdmin) window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
 
   /* ---------- Calculadoras ---------- */
   // Acepta formato argentino: "85.000", "450.000,50", "18,52" y también "18.52"

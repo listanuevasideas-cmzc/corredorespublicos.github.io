@@ -178,3 +178,54 @@ exception when others then
 end $$;
 drop trigger if exists avisar_mensaje on public.mensajes;
 create trigger avisar_mensaje after insert on public.mensajes for each row execute function privado.avisar_mensaje();
+
+-- ============================================================
+-- Agenda de contactos y administrador único
+-- (reemplazar EMAIL_DEL_ADMIN al recrear la base)
+-- ============================================================
+alter table public.perfiles add column if not exists ver_agenda boolean not null default false;
+grant update (ver_agenda) on public.perfiles to authenticated;
+-- privado.proteger_perfil también protege ver_agenda (ver migración agenda_contactos_y_admin_unico)
+
+create or replace function privado.admin_unico() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.rol = 'admin' and not exists (select 1 from auth.users where id = new.id and lower(email) = 'EMAIL_DEL_ADMIN') then
+    raise exception 'El sitio tiene un único administrador';
+  end if;
+  return new;
+end $$;
+create trigger admin_unico before insert or update of rol on public.perfiles for each row execute function privado.admin_unico();
+
+create or replace function privado.puede_agenda() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from perfiles where id = auth.uid() and estado = 'aprobado' and (rol = 'admin' or ver_agenda));
+$$;
+revoke execute on function privado.puede_agenda() from public, anon;
+grant execute on function privado.puede_agenda() to authenticated;
+
+create table if not exists public.contactos (
+  id bigint generated always as identity primary key,
+  nombre text not null, telefono text, email text, etiqueta text, notas text,
+  creado timestamptz not null default now()
+);
+alter table public.contactos enable row level security;
+revoke all on public.contactos from anon;
+create policy "ver contactos" on public.contactos for select to authenticated using (privado.puede_agenda());
+create policy "admin crea contactos" on public.contactos for insert to authenticated with check (privado.es_admin());
+create policy "admin edita contactos" on public.contactos for update to authenticated using (privado.es_admin()) with check (privado.es_admin());
+create policy "admin borra contactos" on public.contactos for delete to authenticated using (privado.es_admin());
+
+create or replace function public.agenda()
+returns table (origen text, id bigint, nombre text, telefono text, email text, matricula text, partido text, etiqueta text, notas text)
+language sql stable security definer set search_path = public as $$
+  select * from (
+    select 'registrado'::text, null::bigint, trim(p.nombre || ' ' || p.apellido), p.telefono, p.email, p.matricula, p.partido,
+           case when p.estado = 'pendiente' then 'Pendiente de verificación' else 'Colegiado' end, null::text
+      from perfiles p where p.estado <> 'rechazado' and privado.puede_agenda()
+    union all
+    select 'manual'::text, c.id, c.nombre, c.telefono, c.email, null, null, c.etiqueta, c.notas
+      from contactos c where privado.puede_agenda()
+  ) a (origen, id, nombre, telefono, email, matricula, partido, etiqueta, notas)
+  order by lower(a.nombre);
+$$;
+revoke execute on function public.agenda() from public, anon;
+grant execute on function public.agenda() to authenticated;

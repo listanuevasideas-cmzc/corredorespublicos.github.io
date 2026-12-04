@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261204p">
+  <link rel="stylesheet" href="css/styles.css?v=20261204q">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -26,6 +26,7 @@
       <a href="#modelos"><svg><use href="#i-file"/></svg>Reservas y contratos</a>
       <a href="#calculadoras"><svg><use href="#i-calc"/></svg>Calculadoras</a>
       <a href="#capacitaciones"><svg><use href="#i-graduation"/></svg>Capacitaciones</a>
+      <a href="#agenda" data-agenda hidden><svg><use href="#i-user"/></svg>Agenda de contactos</a>
       <span class="sep">Participá</span>
       <a href="#consultas"><svg><use href="#i-chat"/></svg>Consultas y denuncias</a>
       <a href="#perfil"><svg><use href="#i-user"/></svg>Mi perfil</a>
@@ -164,6 +165,13 @@
         <div class="panel"><ul class="list" id="eventList"></ul></div>
       </section>
 
+      <!-- AGENDA (sólo con permiso) -->
+      <section class="view" id="v-agenda">
+        <div class="view-head"><h1>Agenda de contactos</h1><p>Uso interno. No compartas estos datos.</p></div>
+        <div class="toolbar"><input class="input" id="agBuscar" type="search" placeholder="Buscar por nombre, teléfono, email o matrícula" aria-label="Buscar contacto"></div>
+        <div class="panel"><ul class="list adm-list" id="agLista"></ul></div>
+      </section>
+
       <!-- CONSULTAS -->
       <section class="view" id="v-consultas">
         <div class="view-head"><h1>Consultas y denuncias</h1><p>Escribile directamente a tus representantes. Las denuncias por ejercicio ilegal se tratan con reserva.</p></div>
@@ -212,6 +220,7 @@
           <button class="chip" data-tab="colegiados" aria-pressed="true">Colegiados <span class="count" id="cntPend" hidden></span></button>
           <button class="chip" data-tab="novedades" aria-pressed="false">Novedades</button>
           <button class="chip" data-tab="eventos" aria-pressed="false">Capacitaciones</button>
+          <button class="chip" data-tab="contactos" aria-pressed="false">Contactos</button>
           <button class="chip" data-tab="mensajes" aria-pressed="false">Mensajes <span class="count" id="cntMsg" hidden></span></button>
         </div>
         <div id="admBody"></div>
@@ -241,10 +250,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204p"></script>
-<script src="js/icons.js?v=20261204p"></script>
-<script src="js/api.js?v=20261204p"></script>
-<script src="js/admin.js?v=20261204p"></script>
-<script src="js/panel.js?v=20261204p"></script>
+<script src="js/config.js?v=20261204q"></script>
+<script src="js/icons.js?v=20261204q"></script>
+<script src="js/api.js?v=20261204q"></script>
+<script src="js/admin.js?v=20261204q"></script>
+<script src="js/panel.js?v=20261204q"></script>
 </body>
 </html>
