@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   const proyectar = () => {
     const m = num($("#pMonto").value), inf = num($("#pInf").value), cada = +$("#pCada").value, plazo = +$("#pPlazo").value;
-    if (!(m > 0) || isNaN(inf) || inf <= -100) { $("#pRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler vigente y la inflación estimada.</span>'; return; }
+    if (!(m > 0) || isNaN(inf) || inf <= -100) { $("#pRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler vigente y la variación mensual estimada.</span>'; return; }
     const [y, mo] = $("#pDesde").value.split("-").map(Number);
     const cuando = (k) => { if (!y) return `Mes ${k + 1}`; const t = new Date(y, mo - 1 + k, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
     let filas = "", total = 0, valor = m;
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   /* ---------- IPC oficial (INDEC, publicado en datos.gob.ar) ---------- */
   let ipcPedido = 0, infPropia = false;
-  $("#pInf").addEventListener("input", () => { infPropia = true; });
+  $("#pInf").addEventListener("input", () => { infPropia = true; $("#pInfNota").textContent = "Porcentaje puesto a mano."; });
   const cargarIPC = async () => {
     ipcPedido = Date.now();
     const ini = $("#aMesIni"), fin = $("#aMesFin");
@@ -284,13 +284,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (antesFin && pos(antesFin)) fin.selectedIndex = pos(antesFin);
       IPC.error = false;
       ini.disabled = fin.disabled = false;
-      // Inflación sugerida: promedio mensual de los últimos 3 meses publicados
-      if (datos.length > 3 && !infPropia) {
-        const prom = (Math.pow(datos[0][1] / datos[3][1], 1 / 3) - 1) * 100;
-        $("#pInf").value = prom.toFixed(2).replace(".", ",");
-        $("#pInfNota").textContent = "Inflación sugerida: promedio de los últimos 3 meses del IPC. Se puede cambiar.";
-        proyectar();
-      }
     } catch (e) {
       if (!IPC.datos) {                                  // si ya había datos, se conservan
         IPC.error = true;
@@ -298,7 +291,39 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
     alq();
+    sugerir();
   };
+  // Variación mensual sugerida para la estimación: promedio de los últimos 3 meses del índice elegido
+  let turnoEst = 0;
+  const sugerir = async () => {
+    const mio = ++turnoEst, ix = $("#pIndice").value, nombre = ix.toUpperCase(), nota = $("#pInfNota");
+    if (ix === "manual") { nota.textContent = "Escribí el porcentaje mensual que quieras suponer."; return proyectar(); }
+    if (infPropia) return;                               // se respeta lo escrito a mano
+    try {
+      let v0, v1;
+      if (ix === "ipc") {
+        if (!IPC.datos || IPC.datos.length < 4) {
+          if (IPC.error) throw new Error("sin IPC");
+          $("#pInf").value = ""; nota.textContent = "Buscando el IPC oficial…"; return proyectar();
+        }
+        v1 = IPC.datos[0][1]; v0 = IPC.datos[3][1];
+      } else {
+        $("#pInf").value = ""; nota.textContent = "Consultando el BCRA…"; proyectar();
+        const h = new Date();
+        const [a, b] = await Promise.all([valorBCRA(BCRA[ix], isoLocal(new Date(h.getFullYear(), h.getMonth() - 3, Math.min(h.getDate(), 28)))), valorBCRA(BCRA[ix], isoLocal(h))]);
+        if (mio !== turnoEst || infPropia) return;
+        v0 = a.valor; v1 = b.valor;
+      }
+      $("#pInf").value = ((Math.pow(v1 / v0, 1 / 3) - 1) * 100).toFixed(2).replace(".", ",");
+      nota.textContent = `Sugerida: promedio mensual de los últimos 3 meses del ${nombre}. Se puede cambiar.`;
+    } catch (e) {
+      if (mio !== turnoEst) return;
+      $("#pInf").value = ""; nota.textContent = `No se pudo consultar el ${nombre}. Escribí el porcentaje a mano.`;
+    }
+    proyectar();
+  };
+  // Al cambiar de índice se vuelve a sugerir
+  $("#pIndice").addEventListener("change", () => { infPropia = false; if ($("#pIndice").value === "manual") { $("#pInf").value = ""; } sugerir(); });
   cargarIPC();
   // Si el panel queda abierto: al volver a la pestaña o a Calculadoras se consulta de nuevo
   const refrescarIndices = () => {
