@@ -102,7 +102,7 @@
     async signIn({ email, password }) { return sb.auth.signInWithPassword({ email, password }); },
     async signOut() { await sb.auth.signOut(); },
     async resetPassword(email) {
-      return sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("panel.html#perfil", location.href).href });
+      return sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("panel.html?vista=nueva-clave", location.href).href });
     },
     async updatePassword(password) { return sb.auth.updateUser({ password }); },
     async getUser() {

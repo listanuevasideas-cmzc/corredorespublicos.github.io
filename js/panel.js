@@ -44,6 +44,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("#sideNav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + v));
     closeSide(); scrollTo(0, 0);
   };
+  // Al volver del mail de "Olvidé mi contraseña", Supabase pisa el #... de la dirección con los
+  // datos de la sesión (ya leídos en getUser). Detectamos ese caso y abrimos Mi perfil.
+  const params = new URLSearchParams(location.search);
+  const vieneDeRecuperar = params.get("vista") === "nueva-clave" || /type=recovery/.test(location.hash);
+  if (vieneDeRecuperar || params.has("vista")) history.replaceState(null, "", location.pathname + (vieneDeRecuperar ? "#perfil" : location.hash));
   addEventListener("hashchange", route); route();
   document.body.classList.add("ready");
 
@@ -149,6 +154,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { error } = await NI.updatePerfil({ partido: $("#pPartido").value, telefono: $("#pTel").value.trim() });
     say($("#perfAlert"), error ? "error" : "ok", error ? "No se pudieron guardar los cambios." : "Cambios guardados.");
   });
+  if (vieneDeRecuperar) {
+    $("#passAlert").className = "alert info show";
+    $("#passAlert").textContent = "Escribí tu nueva contraseña y tocá “Cambiar contraseña”.";
+    setTimeout(() => $("#pPass").focus(), 100);
+  }
   $("#passForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const pw = $("#pPass").value;
