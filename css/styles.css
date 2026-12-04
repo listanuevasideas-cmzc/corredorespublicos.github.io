@@ -287,6 +287,7 @@ textarea.input { min-height: 130px; resize: vertical; }
 .side-user svg { width: 18px; height: 18px; }
 
 .main { min-width: 0; }
+.solo-cel { display: none; }
 .scrim { display: none; }
 [hidden] { display: none !important; }
 .topbar { display: none; }
@@ -381,6 +382,14 @@ details.mas > .form { margin-top: 14px; }
   .topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; }
   .topbar button { background: none; border: 0; padding: 8px; color: var(--ink); cursor: pointer; }
   .topbar svg { width: 24px; height: 24px; }
+  .topbar .top-logout { display: flex; align-items: center; gap: .35rem; font: inherit; font-size: .88rem; font-weight: 600; }
+  .topbar .top-logout svg { width: 20px; height: 20px; }
+  /* El menú entra en la pantalla del teléfono y se puede deslizar */
+  .sidebar { height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+  .sidebar > * { flex-shrink: 0; }
+  .sidebar .brand-logo { height: 84px; }
+  .side-user button { display: flex; align-items: center; gap: .35rem; font: inherit; font-size: .88rem; }
+  .side-user .solo-cel { display: inline; }
   .scrim { position: fixed; inset: 0; background: rgba(13,27,42,.4); z-index: 55; display: none; }
   .scrim.show { display: block; }
 }

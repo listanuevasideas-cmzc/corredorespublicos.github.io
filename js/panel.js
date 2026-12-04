@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const h = new Date().getHours();
   $("#hola").textContent = (h < 12 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches") + (p.nombre ? ", " + p.nombre : "");
   $("#logout").onclick = logout;
+  document.querySelector("[data-salir]").onclick = logout;
 
   /* ---------- Navegación ---------- */
   const esAdmin = p.rol === "admin" && !!NI.admin;
