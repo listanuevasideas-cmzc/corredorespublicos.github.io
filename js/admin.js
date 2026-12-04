@@ -8,7 +8,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   const SITIO = new URL(".", location.href).href;
   const body = $("#admBody");
   let tab = "colegiados", filtro = "pendiente", busqueda = "";
-  let perfiles = [], mensajes = [], filas = [];
+  let perfiles = [], mensajes = [], filas = [], inscripciones = [];
 
   /* ---------- Utilidades ---------- */
   const toast = (msg, tipo) => {
@@ -30,6 +30,15 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     badge($("#cntPend"), pend); badge($("#cntMsg"), sinLeer); badge($("#adminBadge"), pend + sinLeer);
   }
 
+  // Reduce la imagen antes de subirla (máximo 1200 px de ancho, JPG)
+  async function achicar(archivo) {
+    const img = await createImageBitmap(archivo);
+    const k = Math.min(1, 1200 / img.width, 1600 / img.height), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((ok) => c.toBlob(ok, "image/jpeg", .85));
+  }
+
   /* ---------- Formulario genérico (dialog) ---------- */
   const dlg = $("#admDlg"), form = $("#admForm");
   let alGuardar = null;
@@ -38,6 +47,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const lab = `<label for="${id}">${f.label}${f.req ? "" : ' <span class="muted">(opcional)</span>'}</label>`;
     const hint = f.hint ? `<div class="hint">${f.hint}</div>` : "";
     if (f.tipo === "check") return `<label class="check"><input type="checkbox" id="${id}" name="${f.k}" ${val ? "checked" : ""}>${f.label}</label>`;
+    if (f.tipo === "imagen") return `<div class="field">${lab}${v && u.url(v) ? `<img class="curso-mini" src="${u.esc(u.url(v))}" alt="Imagen actual"><label class="check"><input type="checkbox" name="${f.k}_quitar">Quitar la imagen</label>` : ""}<input class="input" id="${id}" name="${f.k}" type="file" accept="image/jpeg,image/png,image/webp">${hint}</div>`;
     if (f.tipo === "area") return `<div class="field">${lab}<textarea class="input" id="${id}" name="${f.k}" rows="${f.rows || 5}">${u.esc(val)}</textarea>${hint}</div>`;
     const list = f.opciones ? ` list="${id}_l"` : "";
     const dl = f.opciones ? `<datalist id="${id}_l">${f.opciones.map(o => `<option value="${u.esc(o)}">`).join("")}</datalist>` : "";
@@ -51,6 +61,17 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       const datos = {};
       for (const f of campos) {
         const el = form.elements[f.k];
+        if (f.tipo === "imagen") {
+          const archivo = el.files[0];
+          if (archivo) {
+            const blob = await achicar(archivo).catch(() => null);
+            if (!blob) return "No se pudo leer la imagen. Probá con un JPG o PNG.";
+            const { url, error } = await A.subirImagen(blob);
+            if (error) return "No se pudo subir la imagen: " + error.message;
+            datos[f.k] = url;
+          } else datos[f.k] = form.elements[f.k + "_quitar"]?.checked ? null : fila?.[f.k] ?? null;
+          continue;
+        }
         let v = f.tipo === "check" ? el.checked : el.value.trim();
         if (f.req && !v) return f.label + " es obligatorio.";
         if (f.tipo === "url" && v && !u.url(v)) return "El enlace de “" + f.label + "” tiene que empezar con https://";
@@ -93,9 +114,11 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         { k: "fecha", label: "Fecha y hora", tipo: "datetime-local", req: true, leer: toLocalInput, escribir: (v) => v ? new Date(v).toISOString() : v },
         { k: "modalidad", label: "Modalidad", def: "Virtual", opciones: ["Virtual", "Presencial · Zárate", "Presencial · Campana", "Presencial · Escobar", "Híbrida"] },
         { k: "costo", label: "Costo", def: "Sin costo" },
-        { k: "inscripcion", label: "Link de inscripción", tipo: "url", hint: "Por ejemplo un Google Form. Si lo dejás vacío no aparece el botón “Inscribirme”." }
+        { k: "encabezado", label: "Encabezado", tipo: "area", rows: 5, hint: "Texto de presentación del curso. Se ve en el formulario de inscripción y en el email." },
+        { k: "imagen", label: "Imagen del curso", tipo: "imagen" }
       ],
-      fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad || "")}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}</div>`
+      fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad || "")}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}${e.enviado ? " · Enviado por email el " + u.fecha(e.enviado, { day: "numeric", month: "short" }) : ""}</div>`,
+      acciones: (e) => `<button class="btn sm" data-acc="inscriptos" data-id="${e.id}">Inscriptos (${inscripciones.filter(i => i.evento_id === e.id).length})</button>${new Date(e.fecha) > new Date() ? `<button class="btn sm ghost" data-acc="prueba" data-id="${e.id}">Enviarme una prueba</button><button class="btn sm ghost" data-acc="enviar" data-id="${e.id}"><svg><use href="#i-mail"/></svg>Enviar por email</button><button class="btn sm ghost" data-acc="copiar" data-id="${e.id}">Copiar link</button>` : ""}`
     }
   };
 
@@ -139,11 +162,38 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     body.innerHTML = '<div class="panel empty">Cargando…</div>';
     const { data } = await A.todas(nombre, T.orden, T.asc);
     filas = data;
+    if (nombre === "eventos") inscripciones = (await A.inscripciones()).data;
     body.innerHTML = `
       <div class="toolbar"><button class="btn sm" data-acc="nuevo">+ ${T.nuevo}</button></div>
       <div class="panel"><ul class="list adm-list">${filas.map(f => `<li class="adm-row"><div class="adm-main">${T.fila(f)}</div>
-        <div class="adm-acc"><button class="btn sm ghost" data-acc="editar" data-id="${f.id}">Editar</button><button class="btn sm ghost danger" data-acc="borrar" data-id="${f.id}">Borrar</button></div></li>`).join("")
+        <div class="adm-acc">${T.acciones ? T.acciones(f) : ""}<button class="btn sm ghost" data-acc="editar" data-id="${f.id}">Editar</button><button class="btn sm ghost danger" data-acc="borrar" data-id="${f.id}">Borrar</button></div></li>`).join("")
         || `<li class="empty">Todavía no hay ${T.titulo.toLowerCase()}. Tocá “${T.nuevo}”.</li>`}</ul></div>`;
+  }
+
+  /* ---------- Inscriptos a un curso ---------- */
+  const datosInscripto = (i) => {
+    const p = perfiles.find(x => x.id === i.user_id) || {};
+    return { nombre: [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)", matricula: p.matricula || "", partido: p.partido || "", email: p.email || "", telefono: i.telefono || p.telefono || "", comentario: i.comentario || "", creado: i.creado };
+  };
+  function vistaInscriptos(ev) {
+    const lista = inscripciones.filter(i => i.evento_id === ev.id).map(datosInscripto);
+    body.innerHTML = `
+      <div class="toolbar"><button class="btn sm ghost" data-acc="volver">← Capacitaciones</button>${lista.length ? `<button class="btn sm" data-acc="csv" data-id="${ev.id}">Descargar planilla</button>` : ""}</div>
+      <h2 class="insc-titulo">${u.esc(ev.titulo)} · ${lista.length} inscripto${lista.length === 1 ? "" : "s"}</h2>
+      <div class="panel"><ul class="list adm-list">${lista.map(x => `<li class="adm-row"><div class="adm-main">
+        <div class="t">${u.esc(x.nombre)}</div>
+        <div class="s">${[x.matricula ? "Matrícula " + x.matricula : "", x.partido, x.email, x.telefono, "se anotó el " + u.fecha(x.creado, { day: "numeric", month: "short" })].filter(Boolean).map(u.esc).join(" · ")}</div>
+        ${x.comentario ? `<p class="adm-msg">${u.esc(x.comentario)}</p>` : ""}</div><div class="adm-acc">${whatsapp(x.telefono)}</div></li>`).join("") || '<li class="empty">Todavía no se anotó nadie.</li>'}</ul></div>`;
+  }
+  function descargarCSV(ev) {
+    // Un valor que empieza con = + - @ podría ejecutarse como fórmula en la planilla: se neutraliza
+    const celda = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+    const filasCsv = [["Nombre", "Matrícula", "Partido", "Email", "Celular", "Comentario", "Fecha de inscripción"],
+      ...inscripciones.filter(i => i.evento_id === ev.id).map(datosInscripto).map(x => [x.nombre, x.matricula, x.partido, x.email, x.telefono, x.comentario, u.fecha(x.creado)])];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + filasCsv.map(f => f.map(celda).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = `inscriptos-curso-${ev.id}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   // Contactos = registrados en el sitio (automáticos) + los cargados a mano: lo mismo que alimenta la agenda
@@ -263,6 +313,30 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       if (!confirm("¿Borrar este mensaje? No se puede deshacer.")) return;
       if (fallo((await A.borrar("mensajes", Number(id))).error)) return;
       toast("Mensaje borrado."); await contadores(); return vistaMensajes();
+    }
+
+    // Capacitaciones: inscriptos, envío por email y link
+    if (tab === "eventos") {
+      if (acc === "volver") return mostrar();
+      const ev = filas.find(f => String(f.id) === id);
+      if (acc === "inscriptos") return vistaInscriptos(ev);
+      if (acc === "csv") return descargarCSV(ev);
+      if (acc === "copiar") {
+        const link = `${SITIO}panel.html?curso=${ev.id}`;
+        try { await navigator.clipboard.writeText(link); toast("Link copiado."); } catch (x) { prompt("Copiá el link:", link); }
+        return;
+      }
+      if (acc === "prueba" || acc === "enviar") {
+        const prueba = acc === "prueba", n = perfiles.filter(p => p.estado === "aprobado" && p.email).length;
+        if (!prueba && !confirm(`¿Enviar “${ev.titulo}” por email a los ${n} colegiados aprobados?${ev.enviado ? "\n\nOjo: este curso ya se envió antes." : ""}`)) return;
+        b.disabled = true;
+        const { data, error } = await A.enviarCurso(ev.id, prueba);
+        b.disabled = false;
+        if (error) return toast(error.message, "error");
+        toast(prueba ? "Te mandamos la prueba a tu email." : `Enviado a ${data.enviados} colegiados.`);
+        if (!prueba) await mostrar();
+        return;
+      }
     }
 
     // Contenido (eventos / contactos)

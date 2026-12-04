@@ -11,9 +11,9 @@
   /* ---------- Contenido de ejemplo (se reemplaza por la base) ---------- */
   const DEMO = {
     eventos: [
-      { id: 1, fecha: "2026-12-12T18:30", titulo: "Contratos de locación: cambios recientes", modalidad: "Virtual", costo: "Sin costo", inscripcion: "" },
-      { id: 2, fecha: "2026-12-19T18:30", titulo: "Herramientas digitales para la inmobiliaria", modalidad: "Virtual", costo: "Sin costo", inscripcion: "" },
-      { id: 3, fecha: "2027-02-06T10:00", titulo: "Tasación: criterios y casos prácticos", modalidad: "Presencial · Zárate", costo: "Sin costo", inscripcion: "" }
+      { id: 1, fecha: "2026-12-12T18:30", titulo: "Contratos de locación: cambios recientes", modalidad: "Virtual", costo: "Sin costo" },
+      { id: 2, fecha: "2026-12-19T18:30", titulo: "Herramientas digitales para la inmobiliaria", modalidad: "Virtual", costo: "Sin costo" },
+      { id: 3, fecha: "2027-02-06T10:00", titulo: "Tasación: criterios y casos prácticos", modalidad: "Presencial · Zárate", costo: "Sin costo" }
     ]
   };
 
@@ -60,6 +60,9 @@
       Object.assign(u.perfil, cambios); ls.set(LS_USERS, users); return { data: {} };
     },
     async eventos() { return DEMO.eventos; },
+    async misInscripciones() { return ls.get("ni_demo_insc", []); },
+    async inscribirse(f) { ls.set("ni_demo_insc", [...ls.get("ni_demo_insc", []), f.evento_id]); return { error: null }; },
+    async cancelarInscripcion(id) { ls.set("ni_demo_insc", ls.get("ni_demo_insc", []).filter(x => x !== id)); return { error: null }; },
     async agenda() { return { data: [], error: null }; },
     async solicitudes() { return { data: [], error: null }; },
     async resolverSolicitud() { return { data: false, error: null }; },
@@ -97,6 +100,17 @@
       const { data } = await sb.from("eventos").select("*").gte("fecha", new Date().toISOString()).order("fecha");
       return data || [];
     },
+    // Se filtra por usuario porque el administrador puede leer las inscripciones de todos
+    async misInscripciones() {
+      const { data: s } = await sb.auth.getSession();
+      const { data } = await sb.from("inscripciones").select("evento_id").eq("user_id", s.session.user.id);
+      return (data || []).map(x => x.evento_id);
+    },
+    async inscribirse(fila) { return sb.from("inscripciones").insert(fila); },
+    async cancelarInscripcion(eventoId) {
+      const { data: s } = await sb.auth.getSession();
+      return sb.from("inscripciones").delete().eq("evento_id", eventoId).eq("user_id", s.session.user.id);
+    },
     async agenda() { const { data, error } = await sb.rpc("agenda"); return { data: data || [], error }; },
     async solicitudes() { const { data, error } = await sb.rpc("solicitudes_pendientes"); return { data: data || [], error }; },
     async resolverSolicitud(id, aprobar) { return sb.rpc("resolver_solicitud", { solicitud: id, aprobar }); },
@@ -111,7 +125,19 @@
         const { id, ...resto } = fila;
         return id ? sb.from(tabla).update(resto).eq("id", id) : sb.from(tabla).insert(resto);
       },
-      async borrar(tabla, id) { return sb.from(tabla).delete().eq("id", id); }
+      async borrar(tabla, id) { return sb.from(tabla).delete().eq("id", id); },
+      async inscripciones() { const { data, error } = await sb.from("inscripciones").select("*").order("creado"); return { data: data || [], error }; },
+      async subirImagen(blob) {
+        const nombre = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const { error } = await sb.storage.from("cursos").upload(nombre, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+        return error ? { error } : { url: sb.storage.from("cursos").getPublicUrl(nombre).data.publicUrl };
+      },
+      async enviarCurso(id, prueba) {
+        const { data, error } = await sb.functions.invoke("enviar-curso", { body: { id, prueba } });
+        if (!error) return { data };
+        const detalle = await error.context?.json?.().catch(() => null);
+        return { error: { message: detalle?.error || "No se pudo enviar." } };
+      }
     }
   };
 

@@ -4,6 +4,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const say = (el, type, msg) => { el.className = "alert show " + type; el.textContent = msg; };
   const logout = async () => { await NI.signOut(); location.href = "index.html"; };
 
+  // Link de invitación a un curso (panel.html?curso=12): se recuerda aunque haya que ingresar o registrarse antes
+  const CURSO = "ni_curso";
+  const pedido = new URLSearchParams(location.search).get("curso");
+  if (/^\d+$/.test(pedido || "")) { try { localStorage.setItem(CURSO, pedido); } catch (e) {} }
+
   const user = await NI.getUser();
   if (!user) {
     // Si venimos de un link de email vencido o ya usado, Supabase lo indica en la dirección
@@ -49,11 +54,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   const closeSide = () => { side.classList.remove("open"); scrim.classList.remove("show"); };
   $("#openSide").onclick = () => { side.classList.add("open"); scrim.classList.add("show"); };
   scrim.onclick = closeSide;
+  let alRutear = () => {};
   const route = () => {
-    const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
+    const h = location.hash.slice(1), curso = /^curso-(\d+)$/.exec(h);
+    const v = curso ? "curso" : views.includes(h) ? h : "inicio";
     document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "v-" + v));
-    document.querySelectorAll("#sideNav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + v));
-    closeSide(); scrollTo(0, 0);
+    document.querySelectorAll("#sideNav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + (curso ? "capacitaciones" : v)));
+    closeSide(); scrollTo(0, 0); alRutear();
   };
   // Al volver del mail de "Olvidé mi contraseña", Supabase pisa el #... de la dirección con los
   // datos de la sesión (ya leídos en getUser). Detectamos ese caso y abrimos Mi perfil.
@@ -131,16 +138,69 @@ document.addEventListener("DOMContentLoaded", async () => {
     await Promise.all([cargarSolicitudes(), cargarAgenda()]);
   });
 
+  /* ---------- Capacitaciones e inscripción ---------- */
+  let inscripto = new Set();
+  const cuandoEv = (e) => `${u.fecha(e.fecha, { weekday: "long", day: "numeric", month: "long" })} · ${u.hora(e.fecha)} h`;
+  const imgEv = (e) => u.url(e.imagen) ? `<img class="curso-img" src="${u.esc(u.url(e.imagen))}" alt="">` : "";
+
+  const renderCurso = () => {
+    const m = /^#curso-(\d+)$/.exec(location.hash); if (!m) return;
+    const e = events.find(x => String(x.id) === m[1]), caja = $("#cursoBody");
+    if (!e) { caja.innerHTML = '<div class="panel empty">Esta capacitación ya no está disponible. <a href="#capacitaciones">Ver las próximas</a></div>'; return; }
+    const ya = inscripto.has(e.id);
+    caja.innerHTML = `<article class="panel curso">${imgEv(e)}<div class="curso-cuerpo">
+      <h1>${u.esc(e.titulo)}</h1>
+      <p class="curso-datos">${[cuandoEv(e), e.modalidad, e.costo].filter(Boolean).map(u.esc).join(" · ")}</p>
+      ${e.encabezado ? `<p class="curso-texto">${u.esc(e.encabezado)}</p>` : ""}
+      <div class="alert" id="cursoAlert" role="status"></div>
+      ${ya ? `<p><span class="tag ok">Ya estás inscripto/a</span></p><button type="button" class="btn sm ghost danger" id="cursoCancelar">Cancelar mi inscripción</button>`
+        : `<form id="cursoForm" class="curso-form">
+        <div class="field"><label>Nombre y apellido</label><input class="input" value="${u.esc(nombre)}" readonly></div>
+        <div class="field"><label>Matrícula</label><input class="input" value="${u.esc(p.matricula || "")}" readonly></div>
+        <div class="field"><label>Email</label><input class="input" value="${u.esc(user.email)}" readonly></div>
+        <div class="field"><label for="cTel">Celular</label><input class="input" id="cTel" type="tel" maxlength="50" required value="${u.esc(p.telefono || "")}"></div>
+        <div class="field ancho"><label for="cCom">Comentario o consulta <span class="muted">(opcional)</span></label><textarea class="input" id="cCom" rows="3" maxlength="1000"></textarea></div>
+        <div class="ancho"><button type="submit" class="btn">Confirmar inscripción</button></div>
+      </form>`}
+    </div></article>`;
+    const refresco = async (tipo, texto) => { await cargarContenido(); say($("#cursoAlert"), tipo, texto); if (refrescarAdmin) await refrescarAdmin(); };
+    const form = $("#cursoForm");
+    if (form) form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const b = form.querySelector('button[type="submit"]'); b.disabled = true;
+      const { error } = await NI.inscribirse({ evento_id: e.id, telefono: $("#cTel").value.trim(), comentario: $("#cCom").value.trim() || null });
+      if (error && error.code !== "23505") { b.disabled = false; return say($("#cursoAlert"), "error", "No se pudo registrar la inscripción. Probá de nuevo."); }
+      await refresco("ok", "¡Listo! Tu inscripción quedó registrada.");
+    };
+    const cancelar = $("#cursoCancelar");
+    if (cancelar) cancelar.onclick = async () => {
+      if (!confirm("¿Cancelar tu inscripción a esta capacitación?")) return;
+      cancelar.disabled = true;
+      const { error } = await NI.cancelarInscripcion(e.id);
+      if (error) { cancelar.disabled = false; return say($("#cursoAlert"), "error", "No se pudo cancelar. Probá de nuevo."); }
+      await refresco("info", "Cancelaste tu inscripción.");
+    };
+  };
+
   // Carga (y recarga después de cambios en Administración)
   const cargarContenido = async () => {
-    events = await NI.eventos();
+    const [evs, mias] = await Promise.all([NI.eventos(), NI.misInscripciones()]);
+    events = evs; inscripto = new Set(mias);
     const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)}</div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
     $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
 
-    $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
+    $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", `<a class="btn sm${inscripto.has(e.id) ? " ghost" : ""}" href="#curso-${e.id}">${inscripto.has(e.id) ? "Inscripto ✓" : "Inscribirme"}</a></li>`)).join("") || empty("No hay capacitaciones programadas.");
+    renderCurso();
   };
   await Promise.all([cargarContenido(), cargarAgenda(), cargarSolicitudes()]);
   if (esAdmin && window.initAdmin) refrescarAdmin = window.initAdmin({ user, perfil: p, refrescar: () => Promise.all([cargarContenido(), cargarAgenda()]) });
+
+  // Recién ahora que hay datos: dibujar el curso y, si se llegó por un link de invitación, abrirlo
+  alRutear = renderCurso;
+  let guardado = null;
+  try { guardado = localStorage.getItem(CURSO); localStorage.removeItem(CURSO); } catch (e) {}
+  if (guardado) location.hash = "curso-" + guardado;
+  renderCurso();
 
   /* ---------- Calculadoras ---------- */
   // Acepta formato argentino: "85.000", "450.000,50", "18,52" y también "18.52"

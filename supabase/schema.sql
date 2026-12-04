@@ -234,3 +234,10 @@ grant execute on function public.agenda() to authenticated;
 -- funciones public.solicitudes_pendientes() y public.resolver_solicitud(uuid, boolean),
 -- privado.es_colaborador() y la excepción correspondiente en privado.proteger_perfil().
 -- Quitar de la agenda (migración quitar_contactos_de_agenda): perfiles.oculto_agenda, solo administrador; agenda() devuelve perfil_id.
+
+-- Cursos con inscripción (migración cursos_inscripciones):
+--   eventos.encabezado, eventos.imagen, eventos.enviado
+--   tabla inscripciones (evento_id, user_id, telefono, comentario): sólo aprobados, a cursos futuros;
+--   cada uno ve/cancela la suya, el administrador ve todas
+--   bucket público "cursos" (imágenes; sube y borra sólo el administrador)
+--   función enviar-curso: invitación por email a los aprobados (sólo administrador)
