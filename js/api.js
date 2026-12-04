@@ -125,7 +125,19 @@
       const { data } = await sb.from("eventos").select("*").gte("fecha", new Date().toISOString()).order("fecha");
       return data || [];
     },
-    async enviarMensaje(msg) { return sb.from("mensajes").insert(msg); }
+    async enviarMensaje(msg) { return sb.from("mensajes").insert(msg); },
+
+    /* --- Administración (la base rechaza todo esto si el usuario no es admin) --- */
+    admin: {
+      async perfiles() { const { data, error } = await sb.from("perfiles").select("*").order("creado", { ascending: false }); return { data: data || [], error }; },
+      async setPerfil(id, cambios) { return sb.from("perfiles").update(cambios).eq("id", id); },
+      async todas(tabla, orden, asc) { const { data, error } = await sb.from(tabla).select("*").order(orden, { ascending: !!asc }); return { data: data || [], error }; },
+      async guardar(tabla, fila) {
+        const { id, ...resto } = fila;
+        return id ? sb.from(tabla).update(resto).eq("id", id) : sb.from(tabla).insert(resto);
+      },
+      async borrar(tabla, id) { return sb.from(tabla).delete().eq("id", id); }
+    }
   };
 
   window.NI = Object.assign({ live }, live ? real : demo);
@@ -140,5 +152,7 @@ window.NIu = {
   },
   hora(iso) { return new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }); },
   pesos(n) { return n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 2 }); },
+  // Sólo deja pasar enlaces http(s); cualquier otra cosa devuelve ""
+  url(v) { try { const x = new URL(String(v || "").trim()); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; } },
   iniciales(n) { return String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join(""); }
 };

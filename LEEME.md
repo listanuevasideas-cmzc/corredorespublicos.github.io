@@ -22,14 +22,18 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
   Cada `git push` a `main` actualiza el sitio en 1–2 minutos.
 - Si en `js/config.js` se borran las claves de Supabase, el sitio vuelve a "modo demostración" (todo local).
 
-## Día a día (desde Supabase → Table Editor)
+## Día a día: sección Administración del panel
 
-- **Aprobar colegiados**: tabla `perfiles` → cambiar `estado` a `aprobado` (o `rechazado`) después de verificar la matrícula.
-- **Hacer admin a un consejero**: en su fila de `perfiles`, `rol` = `admin` (puede leer los mensajes).
-- **Publicar una novedad**: tabla `novedades`. `publico = true` la muestra también en la página pública.
-- **Subir un modelo**: subir el archivo a Storage (o Drive) y cargar la fila en `documentos` con el link en `url`.
-- **Cargar una capacitación**: tabla `eventos`.
-- **Leer mensajes y consultas**: tabla `mensajes`.
+Los administradores ven **Administración** al final del menú del panel. Desde ahí:
+
+- **Colegiados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
+  para el colegiado, hacer o quitar administradores, quitar el acceso.
+- **Novedades**: crear, editar y borrar. Si se marca “Mostrar también en la página pública”, aparece en la portada.
+- **Capacitaciones**: fecha, hora, modalidad y link de inscripción (por ejemplo un Google Form).
+- **Modelos**: subir el archivo a Google Drive, compartirlo con “Cualquier persona con el enlace” y pegar el link.
+- **Mensajes**: lo que llega del formulario de contacto y de “Consultas y denuncias”; responder, marcar leído, borrar.
+
+Todo eso también se puede hacer desde Supabase → Table Editor (tablas `perfiles`, `novedades`, `eventos`, `documentos`, `mensajes`).
 
 ## Ideas para sumar al área privada
 

@@ -31,7 +31,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#logout").onclick = logout;
 
   /* ---------- Navegación ---------- */
-  const views = ["inicio", "novedades", "modelos", "calculadoras", "capacitaciones", "consultas", "perfil"];
+  const esAdmin = p.rol === "admin" && !!NI.admin;
+  const views = ["inicio", "novedades", "modelos", "calculadoras", "capacitaciones", "consultas", "perfil"].concat(esAdmin ? ["admin"] : []);
+  if (esAdmin) document.querySelectorAll("[data-admin]").forEach(el => el.hidden = false);
   const side = $("#sidebar"), scrim = $("#scrim");
   const closeSide = () => { side.classList.remove("open"); scrim.classList.remove("show"); };
   $("#openSide").onclick = () => { side.classList.add("open"); scrim.classList.add("show"); };
@@ -46,41 +48,48 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.body.classList.add("ready");
 
   /* ---------- Contenido ---------- */
-  const [news, docs, events] = await Promise.all([NI.novedades({}), NI.documentos(), NI.eventos()]);
+  let news = [], docs = [], events = [], cat = "Todos";
 
   const dateChip = (iso) => { const d = new Date(iso); return `<div class="date-chip"><span>${d.toLocaleDateString("es-AR", { month: "short" }).replace(".", "")}</span><b>${d.getDate()}</b></div>`; };
   const empty = (t) => `<li class="empty">${t}</li>`;
 
-  $("#homeNews").innerHTML = news.slice(0, 4).map(n => `<li><div class="t">${u.esc(n.titulo)}</div><div class="s">${u.fecha(n.fecha)} · ${u.esc(n.categoria)}</div></li>`).join("") || empty("Todavía no hay novedades.");
-  const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)}</div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
-  $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
-
-  $("#newsList").innerHTML = news.map(n => `
-    <article class="article">
-      <div class="meta" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
-        <span class="tag">${u.esc(n.categoria)}</span>${n.publico ? "" : '<span class="tag sand">Exclusivo colegiados</span>'}<time>${u.fecha(n.fecha)}</time>
-      </div>
-      <h2>${u.esc(n.titulo)}</h2>
-      <p>${u.esc(n.cuerpo || n.resumen).replace(/\n/g, "<br>")}</p>
-    </article>`).join("") || '<div class="panel empty">Todavía no hay novedades.</div>';
-
-  $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", e.inscripcion ? `<a class="btn sm" href="${u.esc(e.inscripcion)}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
-
   // Modelos con filtro por categoría
-  const cats = ["Todos", ...new Set(docs.map(d => d.categoria))];
-  let cat = "Todos";
   const renderDocs = () => {
+    const cats = ["Todos", ...new Set(docs.map(d => d.categoria))];
+    if (!cats.includes(cat)) cat = "Todos";
     $("#docFilters").innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cat}" data-cat="${u.esc(c)}">${u.esc(c)}</button>`).join("");
     const rows = docs.filter(d => cat === "Todos" || d.categoria === cat);
     $("#docRows").innerHTML = rows.map(d => `<tr>
       <td><span class="doc-name"><svg><use href="#i-file"/></svg>${u.esc(d.titulo)}</span></td>
       <td class="hide-sm"><span class="tag sand">${u.esc(d.categoria)}</span></td>
       <td class="hide-sm muted">${u.fecha(d.actualizado, { day: "numeric", month: "short", year: "numeric" })}</td>
-      <td style="text-align:right">${d.url ? `<a class="btn sm ghost" href="${u.esc(d.url)}" target="_blank" rel="noopener" download><svg><use href="#i-download"/></svg>${u.esc(d.formato || "Descargar")}</a>` : '<span class="tag warn">En revisión</span>'}</td>
+      <td style="text-align:right">${u.url(d.url) ? `<a class="btn sm ghost" href="${u.esc(u.url(d.url))}" target="_blank" rel="noopener" download><svg><use href="#i-download"/></svg>${u.esc(d.formato || "Descargar")}</a>` : '<span class="tag warn">En revisión</span>'}</td>
     </tr>`).join("") || '<tr><td colspan="4" class="empty">No hay documentos en esta categoría.</td></tr>';
   };
   $("#docFilters").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) { cat = b.dataset.cat; renderDocs(); } });
-  renderDocs();
+
+  // Carga (y recarga después de cambios en Administración)
+  const cargarContenido = async () => {
+    [news, docs, events] = await Promise.all([NI.novedades({}), NI.documentos(), NI.eventos()]);
+    $("#homeNews").innerHTML = news.slice(0, 4).map(n => `<li><div class="t">${u.esc(n.titulo)}</div><div class="s">${u.fecha(n.fecha)} · ${u.esc(n.categoria)}</div></li>`).join("") || empty("Todavía no hay novedades.");
+    const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)}</div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
+    $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
+
+    $("#newsList").innerHTML = news.map(n => `
+      <article class="article">
+        <div class="meta" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
+          <span class="tag">${u.esc(n.categoria)}</span>${n.publico ? "" : '<span class="tag sand">Exclusivo colegiados</span>'}<time>${u.fecha(n.fecha)}</time>
+        </div>
+        <h2>${u.esc(n.titulo)}</h2>
+        <p>${u.esc(n.cuerpo || n.resumen).replace(/\n/g, "<br>")}</p>
+      </article>`).join("") || '<div class="panel empty">Todavía no hay novedades.</div>';
+
+    $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
+
+    renderDocs();
+  };
+  await cargarContenido();
+  if (esAdmin && window.initAdmin) window.initAdmin({ user, perfil: p, refrescar: cargarContenido });
 
   /* ---------- Calculadoras ---------- */
   // Acepta formato argentino: "85.000", "450.000,50", "18,52" y también "18.52"

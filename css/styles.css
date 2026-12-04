@@ -354,3 +354,33 @@ textarea.input { min-height: 130px; resize: vertical; }
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* ---------- Administración ---------- */
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: #d97706; color: #fff; font-size: .72rem; font-weight: 700; line-height: 1; }
+.side-nav a .count { margin-left: auto; }
+.adm-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.adm-row.nuevo { background: #fffbf2; }
+.adm-main { flex: 1 1 320px; min-width: 0; }
+.adm-main .t { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adm-main .s { margin-top: 3px; word-break: break-word; }
+.adm-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-msg { margin: 10px 0 0; padding: 12px 14px; background: var(--paper); border-radius: var(--radius-sm); font-size: .94rem; color: var(--ink-2); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.toolbar .input { flex: 1 1 260px; }
+
+.dlg { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 18px; box-shadow: var(--shadow-lg); color: var(--ink); background: var(--surface); }
+.dlg::backdrop { background: rgba(13,27,42,.45); backdrop-filter: blur(2px); }
+.dlg form { padding: 24px 26px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; }
+.dlg-head h2 { font-size: 1.5rem; font-weight: 500; margin: 0; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 6px; }
+.icon-btn { background: none; border: 0; padding: 6px; border-radius: 8px; cursor: pointer; color: var(--muted); }
+.icon-btn:hover { background: var(--paper); color: var(--ink); }
+.icon-btn svg { width: 20px; height: 20px; display: block; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: .92rem; box-shadow: var(--shadow-lg); transition: opacity .3s, transform .3s; max-width: calc(100vw - 32px); }
+.toast.error { background: var(--danger); }
+.toast.out { opacity: 0; transform: translate(-50%, 8px); }
+.chip[aria-pressed="true"] .muted { color: #c7d2e2; }
+.dlg textarea.input { min-height: 0; }

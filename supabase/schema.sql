@@ -123,3 +123,45 @@ insert into public.documentos (categoria, titulo) values
   ('Gestión','Recibo de seña');
 
 -- Los consejeros gestionan el contenido desde Supabase → Table Editor.
+
+-- ============================================================
+-- Administración (04/12/2026)
+-- ============================================================
+
+-- Email visible para los administradores (se completa al registrarse)
+alter table public.perfiles add column if not exists email text;
+-- (crear_perfil() también guarda new.email en la columna email)
+
+-- Los admins pueden cambiar estado y rol; un trigger impide que lo haga cualquier otro
+grant update (estado, rol) on public.perfiles to authenticated;
+create or replace function privado.proteger_perfil() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  -- Cambios hechos desde el panel de Supabase o con la clave de servicio: permitidos
+  if coalesce(auth.jwt()->>'role', '') in ('', 'service_role') then
+    return new;
+  end if;
+  if (new.estado is distinct from old.estado or new.rol is distinct from old.rol) then
+    if not privado.es_admin() then
+      raise exception 'Sólo un administrador puede cambiar el estado o el rol';
+    end if;
+    if old.id = auth.uid() and new.rol <> 'admin' then
+      raise exception 'No podés quitarte a vos mismo el rol de administrador';
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger proteger_perfil before update on public.perfiles
+  for each row execute function privado.proteger_perfil();
+
+-- Contenido: los admins crean, editan y borran (una política por acción)
+-- novedades, documentos, eventos:
+--   "admin crea X"  for insert with check (privado.es_admin())
+--   "admin edita X" for update using/with check (privado.es_admin())
+--   "admin borra X" for delete using (privado.es_admin())
+
+-- Mensajes: los admins marcan leídos y borran
+create policy "admin actualiza mensajes" on public.mensajes for update to authenticated
+  using (privado.es_admin()) with check (privado.es_admin());
+create policy "admin borra mensajes" on public.mensajes for delete to authenticated
+  using (privado.es_admin());
