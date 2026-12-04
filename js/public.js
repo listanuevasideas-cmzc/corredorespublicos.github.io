@@ -6,7 +6,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Header: borde al hacer scroll + menú móvil
   const header = $(".site-header"), nav = $("#nav"), toggle = $(".nav-toggle");
-  addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 8), { passive: true });
+  // Con margen para que no "titile" al achicarse la barra
+  const onScroll = () => { if (scrollY > 80) header.classList.add("scrolled"); else if (scrollY < 4) header.classList.remove("scrolled"); };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
   toggle.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
     toggle.setAttribute("aria-expanded", open);

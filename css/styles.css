@@ -83,9 +83,15 @@ p { margin: 0 0 1em; }
 .sidebar .brand-logo { height: 118px; }
 
 /* ---------- Header público ---------- */
-.site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
-.site-header.scrolled { border-color: var(--line); }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 74px; gap: 1rem; }
+.site-header { --hh: 156px; position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.site-header.scrolled { --hh: 74px; border-color: var(--line); }
+/* Logo completo arriba; al bajar, la barra se achica y queda el nombre */
+.brand-header { position: relative; }
+.brand-header .logo-top { height: calc(var(--hh) - 16px); width: auto; transition: height .25s ease, opacity .2s ease; }
+.brand-header .brand-text { position: absolute; left: 0; top: 50%; transform: translateY(-50%); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.site-header.scrolled .logo-top { height: 0; opacity: 0; }
+.site-header.scrolled .brand-header .brand-text { position: static; transform: none; opacity: 1; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: var(--hh); gap: 1rem; transition: height .25s ease; }
 .nav { display: flex; align-items: center; gap: 1.8rem; }
 .nav a:not(.btn) { color: var(--ink-2); font-size: .94rem; font-weight: 500; }
 .nav a:not(.btn):hover { color: var(--ink); }
@@ -93,14 +99,16 @@ p { margin: 0 0 1em; }
 .nav-toggle svg { width: 26px; height: 26px; }
 @media (max-width: 900px) {
   .nav-toggle { display: block; }
-  .nav { position: fixed; inset: 74px 0 auto 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 16px 20px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .2s; }
+  .site-header { --hh: 120px; }
+  .site-header.scrolled { --hh: 68px; }
+  .nav { position: fixed; inset: var(--hh) 0 auto 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 16px 20px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .2s; }
   .nav.open { transform: none; opacity: 1; pointer-events: auto; }
   .nav a:not(.btn) { padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 1rem; }
   .nav .btn { margin-top: 14px; }
 }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; padding: clamp(56px, 9vw, 110px) 0 clamp(56px, 8vw, 96px); overflow: hidden; }
+.hero { position: relative; padding: clamp(28px, 5vw, 64px) 0 clamp(56px, 8vw, 96px); overflow: hidden; }
 .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
 .hero h1 em { font-style: italic; color: var(--accent); }
 .hero .lead { margin: 1.4rem 0 2rem; }
