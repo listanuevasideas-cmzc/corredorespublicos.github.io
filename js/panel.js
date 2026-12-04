@@ -70,18 +70,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   const empty = (t) => `<li class="empty">${t}</li>`;
 
   /* ---------- Agenda ---------- */
-  let contactos = [], agError = false, refrescarAdmin = null;
+  let contactos = [], agError = false, refrescarAdmin = null, agTipo = "todos", agPartido = "";
   const sinAcentos = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const renderAgenda = () => {
     const q = sinAcentos($("#agBuscar").value.trim());
-    const lista = contactos.filter(c => !q || sinAcentos([c.nombre, c.telefono, c.email, c.matricula, c.partido, c.etiqueta, c.notas].join(" ")).includes(q));
+    const partidos = [...new Set(contactos.map(c => c.partido).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+    if (!partidos.includes(agPartido)) agPartido = "";
+    $("#agPartido").innerHTML = '<option value="">Todos los partidos</option>' + partidos.map(x => `<option${x === agPartido ? " selected" : ""}>${u.esc(x)}</option>`).join("");
+    const base = contactos.filter(c => (!q || sinAcentos([c.nombre, c.telefono, c.email, c.matricula, c.partido, c.etiqueta, c.notas].join(" ")).includes(q)) && (!agPartido || c.partido === agPartido));
+    const grupos = { todos: ["Todos", () => true], registrado: ["Registrados", c => c.origen === "registrado"], manual: ["Agregados a mano", c => c.origen === "manual"] };
+    $("#agTipos").innerHTML = Object.entries(grupos).map(([k, [l, f]]) => `<button class="chip" data-agtipo="${k}" aria-pressed="${agTipo === k}">${l} <span class="muted">${base.filter(f).length}</span></button>`).join("");
+    const lista = base.filter(grupos[agTipo][1]);
     const tel = (t) => `<a href="https://wa.me/${u.whatsapp(t)}" target="_blank" rel="noopener" title="Escribir por WhatsApp">${u.esc(t)}</a>`;
     $("#agLista").innerHTML = agError ? empty("No se pudo cargar la agenda.") : lista.map(c => `<li class="adm-row"><div class="adm-main">
       <div class="t">${u.esc(c.nombre || "(sin nombre)")} ${c.etiqueta ? `<span class="tag sand">${u.esc(c.etiqueta)}</span>` : ""}</div>
       <div class="s">${[c.telefono ? tel(c.telefono) : "", c.email ? `<a href="mailto:${encodeURIComponent(c.email)}">${u.esc(c.email)}</a>` : "", c.matricula ? "Matrícula " + u.esc(c.matricula) : "", u.esc(c.partido || "")].filter(Boolean).join(" · ")}</div>
-      ${c.notas ? `<div class="s">${u.esc(c.notas)}</div>` : ""}</div>${esAdmin ? `<div class="adm-acc"><button class="btn sm ghost danger" data-quitar="${contactos.indexOf(c)}">Eliminar</button></div>` : ""}</li>`).join("") || empty(contactos.length ? "No hay coincidencias." : "La agenda está vacía.");
+      ${c.notas ? `<div class="s">${u.esc(c.notas)}</div>` : ""}</div><div class="adm-acc">${c.telefono ? `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(c.telefono)}" target="_blank" rel="noopener">Contactar por WhatsApp</a>` : ""}${esAdmin ? `<button class="btn sm ghost danger" data-quitar="${contactos.indexOf(c)}">Eliminar</button>` : ""}</div></li>`).join("") || empty(contactos.length ? "No hay coincidencias." : "La agenda está vacía.");
   };
   $("#agBuscar").addEventListener("input", renderAgenda);
+  $("#agPartido").addEventListener("change", (e) => { agPartido = e.target.value; renderAgenda(); });
+  $("#agTipos").addEventListener("click", (e) => { const b = e.target.closest("[data-agtipo]"); if (b) { agTipo = b.dataset.agtipo; renderAgenda(); } });
   // Eliminar (sólo administrador): un contacto cargado a mano se borra; uno registrado sale de la agenda y conserva su cuenta
   $("#agLista").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-quitar]"); if (!b || !esAdmin) return;
