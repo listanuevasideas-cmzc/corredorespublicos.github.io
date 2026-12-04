@@ -5,7 +5,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const logout = async () => { await NI.signOut(); location.href = "index.html"; };
 
   const user = await NI.getUser();
-  if (!user) { location.replace("acceso.html"); return; }
+  if (!user) {
+    // Si venimos de un link de email vencido o ya usado, Supabase lo indica en la dirección
+    const linkInvalido = /error_code=|error=access_denied/.test(location.hash + location.search);
+    location.replace("acceso.html" + (linkInvalido ? "?aviso=link-vencido" : ""));
+    return;
+  }
 
   if (!NI.live) document.body.insertAdjacentHTML("beforeend", '<div class="demo-bar float">Modo demostración · contenido de ejemplo</div>');
 
