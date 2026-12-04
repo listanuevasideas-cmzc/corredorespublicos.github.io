@@ -5,9 +5,9 @@ window.NI_CONFIG = {
   // --- Backend (Supabase) ---------------------------------------
   // Mientras estén vacíos, el sitio funciona en "modo demostración":
   // los registros se guardan sólo en el navegador de quien prueba.
-  SUPABASE_URL: "https://jxtcsvivnoknflupjbnq.supabase.co",
+  SUPABASE_URL: "https://ogacrfypfaeqfzwcbbyb.supabase.co",
   // Clave pública (anon): es segura en el navegador; los permisos los controla la base.
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4dGNzdml2bm9rbmZsdXBqYm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDY2NDksImV4cCI6MjExMTkyMjY0OX0.MdrTANMtH1rGRC4kZ9QqOVyrRwebWaG6tsAiflCSQpk",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nYWNyZnlwZmFlcWZ6d2NiYnliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDg0MDEsImV4cCI6MjExMTkyNDQwMX0.v7IOtEweRCaK_nqeBNb94_6RKKoLcQIZ5INBw22gZ0c",
 
   // --- Datos de contacto ----------------------------------------
   instagram: "https://www.instagram.com/blanca_nuevas_ideas/",
