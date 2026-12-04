@@ -1,0 +1,39 @@
+# Nuevas Ideas · Espacio Colegiados
+
+Sitio nuevo para los colegiados de la jurisdicción Zárate–Campana. Parte pública y área privada con registro.
+El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se tocó.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | Página pública: compromisos, herramientas, novedades, representantes, contacto |
+| `acceso.html` | Ingreso y registro (nombre, matrícula, partido, email, contraseña) |
+| `panel.html` | Área privada: novedades, modelos de documentos, calculadoras, capacitaciones, consultas, perfil |
+| `js/config.js` | **Lo único que hay que editar a mano**: claves de Supabase, contacto, representantes, equipo |
+| `js/api.js` | Registro/login y lectura de datos (Supabase o modo demostración) |
+| `supabase/schema.sql` | Tablas y permisos de la base de datos |
+
+## Dónde vive
+
+- **Base de datos y usuarios:** Supabase, proyecto `nuevas-ideas-colegiados` (región São Paulo, plan gratuito).
+  Panel: https://supabase.com/dashboard/project/jxtcsvivnoknflupjbnq
+- **Hosting:** GitHub Pages, cuenta `listanuevasideas-cmzc`, repo `nuevas-ideas-colegiados`.
+  Cada `git push` a `main` actualiza el sitio en 1–2 minutos.
+- Si en `js/config.js` se borran las claves de Supabase, el sitio vuelve a "modo demostración" (todo local).
+
+## Día a día (desde Supabase → Table Editor)
+
+- **Aprobar colegiados**: tabla `perfiles` → cambiar `estado` a `aprobado` (o `rechazado`) después de verificar la matrícula.
+- **Hacer admin a un consejero**: en su fila de `perfiles`, `rol` = `admin` (puede leer los mensajes).
+- **Publicar una novedad**: tabla `novedades`. `publico = true` la muestra también en la página pública.
+- **Subir un modelo**: subir el archivo a Storage (o Drive) y cargar la fila en `documentos` con el link en `url`.
+- **Cargar una capacitación**: tabla `eventos`.
+- **Leer mensajes y consultas**: tabla `mensajes`.
+
+## Ideas para sumar al área privada
+
+- Base de inquilinos con incumplimientos (antes, revisión legal por Ley 25.326 de datos personales).
+- Red inmobiliaria / bolsa de propiedades compartidas entre colegiados.
+- Índices de actualización (ICL/IPC) cargados automáticamente.
+- Trámites del Colegio en línea y estado de cuenta.

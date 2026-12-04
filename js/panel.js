@@ -1,0 +1,151 @@
+/* Panel privado del colegiado */
+document.addEventListener("DOMContentLoaded", async () => {
+  const $ = (s) => document.querySelector(s), u = window.NIu, cfg = window.NI_CONFIG;
+  const say = (el, type, msg) => { el.className = "alert show " + type; el.textContent = msg; };
+  const logout = async () => { await NI.signOut(); location.href = "index.html"; };
+
+  const user = await NI.getUser();
+  if (!user) { location.replace("acceso.html"); return; }
+
+  if (!NI.live) document.body.insertAdjacentHTML("beforeend", '<div class="demo-bar float">Modo demostración · contenido de ejemplo</div>');
+
+  const p = user.perfil || {};
+  if (p.estado !== "aprobado") {
+    $("#app").replaceWith($("#tplPendiente").content.cloneNode(true));
+    document.querySelector("[data-logout]").onclick = logout;
+    if (p.estado === "rechazado") {
+      document.querySelector(".status-card h1").textContent = "No pudimos verificar tu matrícula";
+      document.querySelector(".status-card p").textContent = "Si creés que es un error, escribinos desde el formulario de contacto del sitio con tu número de matrícula.";
+    }
+    document.body.classList.add("ready");
+    return;
+  }
+
+  /* ---------- Usuario ---------- */
+  const nombre = [p.nombre, p.apellido].filter(Boolean).join(" ") || user.email;
+  $("#avatar").textContent = u.iniciales(nombre) || "·";
+  $("#whoName").textContent = nombre;
+  $("#whoMat").textContent = p.matricula ? "Matrícula " + p.matricula : "";
+  const h = new Date().getHours();
+  $("#hola").textContent = (h < 12 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches") + (p.nombre ? ", " + p.nombre : "");
+  $("#logout").onclick = logout;
+
+  /* ---------- Navegación ---------- */
+  const views = ["inicio", "novedades", "modelos", "calculadoras", "capacitaciones", "consultas", "perfil"];
+  const side = $("#sidebar"), scrim = $("#scrim");
+  const closeSide = () => { side.classList.remove("open"); scrim.classList.remove("show"); };
+  $("#openSide").onclick = () => { side.classList.add("open"); scrim.classList.add("show"); };
+  scrim.onclick = closeSide;
+  const route = () => {
+    const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
+    document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "v-" + v));
+    document.querySelectorAll("#sideNav a").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + v));
+    closeSide(); scrollTo(0, 0);
+  };
+  addEventListener("hashchange", route); route();
+  document.body.classList.add("ready");
+
+  /* ---------- Contenido ---------- */
+  const [news, docs, events] = await Promise.all([NI.novedades({}), NI.documentos(), NI.eventos()]);
+
+  const dateChip = (iso) => { const d = new Date(iso); return `<div class="date-chip"><span>${d.toLocaleDateString("es-AR", { month: "short" }).replace(".", "")}</span><b>${d.getDate()}</b></div>`; };
+  const empty = (t) => `<li class="empty">${t}</li>`;
+
+  $("#homeNews").innerHTML = news.slice(0, 4).map(n => `<li><div class="t">${u.esc(n.titulo)}</div><div class="s">${u.fecha(n.fecha)} · ${u.esc(n.categoria)}</div></li>`).join("") || empty("Todavía no hay novedades.");
+  const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)}</div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
+  $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
+
+  $("#newsList").innerHTML = news.map(n => `
+    <article class="article">
+      <div class="meta" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
+        <span class="tag">${u.esc(n.categoria)}</span>${n.publico ? "" : '<span class="tag sand">Exclusivo colegiados</span>'}<time>${u.fecha(n.fecha)}</time>
+      </div>
+      <h2>${u.esc(n.titulo)}</h2>
+      <p>${u.esc(n.cuerpo || n.resumen).replace(/\n/g, "<br>")}</p>
+    </article>`).join("") || '<div class="panel empty">Todavía no hay novedades.</div>';
+
+  $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", e.inscripcion ? `<a class="btn sm" href="${u.esc(e.inscripcion)}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
+
+  // Modelos con filtro por categoría
+  const cats = ["Todos", ...new Set(docs.map(d => d.categoria))];
+  let cat = "Todos";
+  const renderDocs = () => {
+    $("#docFilters").innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cat}" data-cat="${u.esc(c)}">${u.esc(c)}</button>`).join("");
+    const rows = docs.filter(d => cat === "Todos" || d.categoria === cat);
+    $("#docRows").innerHTML = rows.map(d => `<tr>
+      <td><span class="doc-name"><svg><use href="#i-file"/></svg>${u.esc(d.titulo)}</span></td>
+      <td class="hide-sm"><span class="tag sand">${u.esc(d.categoria)}</span></td>
+      <td class="hide-sm muted">${u.fecha(d.actualizado, { day: "numeric", month: "short", year: "numeric" })}</td>
+      <td style="text-align:right">${d.url ? `<a class="btn sm ghost" href="${u.esc(d.url)}" target="_blank" rel="noopener" download><svg><use href="#i-download"/></svg>${u.esc(d.formato || "Descargar")}</a>` : '<span class="tag warn">En revisión</span>'}</td>
+    </tr>`).join("") || '<tr><td colspan="4" class="empty">No hay documentos en esta categoría.</td></tr>';
+  };
+  $("#docFilters").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) { cat = b.dataset.cat; renderDocs(); } });
+  renderDocs();
+
+  /* ---------- Calculadoras ---------- */
+  // Acepta formato argentino: "85.000", "450.000,50", "18,52" y también "18.52"
+  const num = (v) => {
+    const s = String(v || "").trim().replace(/[\s$%]|US/g, ""); if (!s) return NaN;
+    if (s.includes(",")) return parseFloat(s.replace(/\./g, "").replace(",", "."));
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return parseFloat(s.replace(/\./g, ""));
+    return parseFloat(s);
+  };
+  const money = (n, cur) => n.toLocaleString("es-AR", { style: "currency", currency: cur || "ARS", maximumFractionDigits: 2 });
+  const line = (a, b, cls) => `<div${cls ? ` class="${cls}"` : ""}><span>${a}</span><b>${b}</b></div>`;
+
+  const hon = () => {
+    const m = num($("#hMonto").value), c = num($("#hComp").value) || 0, v = num($("#hVend").value) || 0, cur = $("#hMon").value, iva = +$("#hIva").value / 100;
+    if (!(m > 0)) { $("#hRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el monto para ver el cálculo.</span>'; return; }
+    const hc = m * c / 100, hv = m * v / 100, t = hc + hv;
+    $("#hRes").innerHTML = line(`Comprador / locatario (${c} %)`, money(hc * (1 + iva), cur)) + line(`Vendedor / locador (${v} %)`, money(hv * (1 + iva), cur)) +
+      (iva ? line("IVA incluido", money(t * iva, cur)) : "") + line("Total honorarios", money(t * (1 + iva), cur), "total");
+  };
+  const alq = () => {
+    const m = num($("#aMonto").value), i = num($("#aIni").value), f = num($("#aFin").value), pDir = num($("#aPct").value);
+    const pct = i > 0 && f > 0 ? (f / i - 1) * 100 : pDir;
+    if (!(m > 0) || isNaN(pct)) { $("#aRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler y los índices (o la variación).</span>'; return; }
+    const n = m * (1 + pct / 100);
+    $("#aRes").innerHTML = line("Variación aplicada", pct.toLocaleString("es-AR", { maximumFractionDigits: 2 }) + " %") + line("Aumento", money(n - m)) + line("Nuevo alquiler", money(n), "total");
+  };
+  const fechas = () => {
+    const ini = $("#fIni").value, dur = parseInt($("#fDur").value, 10), cada = +$("#fCada").value;
+    if (!ini || !(dur > 0)) { $("#fRes").innerHTML = '<span class="muted" style="font-size:.9rem">Elegí la fecha de inicio.</span>'; return; }
+    const [y, mo, d] = ini.split("-").map(Number);
+    const addM = (k) => { const x = new Date(y, mo - 1 + k, 1); x.setDate(Math.min(d, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return x; };
+    const f = (x) => x.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    let out = "";
+    for (let k = cada, i = 1; k < dur; k += cada, i++) out += line(`Ajuste ${i}`, f(addM(k)));
+    const fin = addM(dur); fin.setDate(fin.getDate() - 1);
+    $("#fRes").innerHTML = (out || line("Ajustes", "Sin ajustes en el plazo")) + line("Vencimiento", f(fin), "total");
+  };
+  [["#calcHon", hon], ["#calcAlq", alq], ["#calcFechas", fechas]].forEach(([s, fn]) => { const el = $(s); el.addEventListener("input", fn); el.addEventListener("change", fn); el.addEventListener("submit", e => e.preventDefault()); fn(); });
+
+  /* ---------- Consultas ---------- */
+  $("#consForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const a = $("#consAlert"), msg = $("#consMsg").value.trim();
+    if (msg.length < 10) return say(a, "error", "Contanos un poco más (al menos 10 caracteres).");
+    const b = e.target.querySelector("button"); b.disabled = true;
+    const { error } = await NI.enviarMensaje({ tipo: $("#consTipo").value, mensaje: msg, nombre: nombre, email: user.email, matricula: p.matricula || "" });
+    b.disabled = false;
+    if (error) return say(a, "error", "No se pudo enviar. Probá de nuevo en un rato.");
+    e.target.reset(); say(a, "ok", "Enviado. Te respondemos por email.");
+  });
+
+  /* ---------- Perfil ---------- */
+  $("#pNombre").value = nombre; $("#pMat").value = p.matricula || ""; $("#pEmail").value = user.email; $("#pTel").value = p.telefono || "";
+  $("#pPartido").innerHTML = cfg.partidos.map(x => `<option${x === p.partido ? " selected" : ""}>${u.esc(x)}</option>`).join("");
+  $("#perfForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await NI.updatePerfil({ partido: $("#pPartido").value, telefono: $("#pTel").value.trim() });
+    say($("#perfAlert"), error ? "error" : "ok", error ? "No se pudieron guardar los cambios." : "Cambios guardados.");
+  });
+  $("#passForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = $("#pPass").value;
+    if (pw.length < 8) return say($("#passAlert"), "error", "Mínimo 8 caracteres.");
+    const { error } = await NI.updatePassword(pw);
+    say($("#passAlert"), error ? "error" : "ok", error ? "No se pudo cambiar la contraseña." : "Contraseña actualizada.");
+    if (!error) e.target.reset();
+  });
+});

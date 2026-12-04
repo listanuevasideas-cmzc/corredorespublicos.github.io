@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · Nuevas Ideas</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d1b2a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side">
+    <div class="ring" aria-hidden="true"></div>
+    <a href="index.html" class="brand"><svg class="brand-mark"><use href="#i-logo"/></svg><span class="brand-text"><b>Nuevas Ideas</b><small>Colegio activo</small></span></a>
+    <div>
+      <span class="eyebrow">Área colegiados</span>
+      <h2>Todo lo que necesitás, en un solo lugar.</h2>
+      <ul>
+        <li><svg><use href="#i-check"/></svg>Modelos de documentos actualizados</li>
+        <li><svg><use href="#i-check"/></svg>Calculadoras de honorarios y alquileres</li>
+        <li><svg><use href="#i-check"/></svg>Agenda de capacitaciones sin costo</li>
+        <li><svg><use href="#i-check"/></svg>Informes de cada reunión del Consejo</li>
+      </ul>
+    </div>
+    <p style="font-size:.82rem;margin:0;color:#6d7f99">Acceso exclusivo para colegiados de la jurisdicción Zárate–Campana.</p>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-box">
+      <a href="index.html" class="auth-back"><svg width="16" height="16"><use href="#i-back"/></svg>Volver al inicio</a>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabIn" aria-selected="true" aria-controls="formIn">Ingresar</button>
+        <button role="tab" id="tabUp" aria-selected="false" aria-controls="formUp">Registrarme</button>
+      </div>
+
+      <!-- INGRESO -->
+      <form class="form" id="formIn" novalidate>
+        <div><h1>Bienvenido</h1><p class="muted">Ingresá con el email y la contraseña de tu cuenta.</p></div>
+        <div class="field"><label for="inEmail">Email</label><input class="input" id="inEmail" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="inPass">Contraseña</label><input class="input" id="inPass" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="alert" id="inAlert" role="status"></div>
+        <button class="btn block" type="submit">Ingresar</button>
+        <p style="text-align:center;margin:0;font-size:.9rem"><a href="#" id="forgot">Olvidé mi contraseña</a></p>
+      </form>
+
+      <!-- REGISTRO -->
+      <form class="form" id="formUp" novalidate hidden>
+        <div><h1>Crear cuenta</h1><p class="muted">Verificamos tu matrícula y te avisamos por email cuando tu acceso esté habilitado.</p></div>
+        <div class="row">
+          <div class="field"><label for="upNombre">Nombre</label><input class="input" id="upNombre" name="nombre" autocomplete="given-name" required></div>
+          <div class="field"><label for="upApellido">Apellido</label><input class="input" id="upApellido" name="apellido" autocomplete="family-name" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="upMat">N.º de matrícula</label><input class="input" id="upMat" name="matricula" inputmode="numeric" required></div>
+          <div class="field"><label for="upPartido">Partido</label><select class="input" id="upPartido" name="partido" required><option value="">Elegí…</option></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="upEmail">Email</label><input class="input" id="upEmail" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="upTel">Celular <span class="muted">(opcional)</span></label><input class="input" id="upTel" name="telefono" type="tel" autocomplete="tel"></div>
+        </div>
+        <div class="field"><label for="upPass">Contraseña</label><input class="input" id="upPass" name="password" type="password" autocomplete="new-password" minlength="8" required><div class="hint">Mínimo 8 caracteres.</div></div>
+        <label class="check"><input type="checkbox" name="acepto" required>Declaro ser colegiado/a activo/a y acepto que mis datos se usen sólo para verificar mi matrícula y comunicarme novedades.</label>
+        <div class="alert" id="upAlert" role="status"></div>
+        <button class="btn block" type="submit">Crear mi cuenta</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/api.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const $ = (s) => document.querySelector(s);
+  if (!NI.live) document.body.insertAdjacentHTML("afterbegin", '<div class="demo-bar">Modo demostración: creá una cuenta cualquiera para recorrer el panel. Los datos quedan sólo en este navegador.</div>');
+  if (await NI.getUser()) { location.replace("panel.html"); return; }
+
+  $("#upPartido").insertAdjacentHTML("beforeend", NI_CONFIG.partidos.map(p => `<option>${NIu.esc(p)}</option>`).join(""));
+
+  const show = (which) => {
+    const up = which === "registro";
+    $("#tabIn").setAttribute("aria-selected", !up); $("#tabUp").setAttribute("aria-selected", up);
+    $("#formIn").hidden = up; $("#formUp").hidden = !up;
+  };
+  $("#tabIn").onclick = () => { show("ingreso"); history.replaceState(null, "", "#"); };
+  $("#tabUp").onclick = () => { show("registro"); history.replaceState(null, "", "#registro"); };
+  show(location.hash === "#registro" ? "registro" : "ingreso");
+
+  const say = (el, type, msg) => { el.className = "alert show " + type; el.textContent = msg; };
+  const traducir = (m) => /invalid login/i.test(m) ? "Email o contraseña incorrectos."
+    : /email not confirmed/i.test(m) ? "Todavía no confirmaste tu email. Revisá tu casilla (y la carpeta de spam)."
+    : /already registered/i.test(m) ? "Ya existe una cuenta con ese email."
+    : /rate limit/i.test(m) ? "Demasiados intentos. Esperá unos minutos."
+    : m;
+
+  $("#formIn").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target)), a = $("#inAlert");
+    if (!f.email || !f.password) return say(a, "error", "Completá email y contraseña.");
+    const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
+    const { error } = await NI.signIn(f);
+    b.disabled = false;
+    if (error) return say(a, "error", traducir(error.message));
+    location.href = "panel.html";
+  });
+
+  $("#forgot").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = $("#inEmail").value.trim(), a = $("#inAlert");
+    if (!/^\S+@\S+\.\S+$/.test(email)) return say(a, "info", "Escribí tu email arriba y volvé a tocar “Olvidé mi contraseña”.");
+    const { error } = await NI.resetPassword(email);
+    say(a, error ? "error" : "ok", error ? traducir(error.message) : "Si el email está registrado, te enviamos un enlace para crear una nueva contraseña.");
+  });
+
+  $("#formUp").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target)), a = $("#upAlert");
+    if (!f.nombre.trim() || !f.apellido.trim() || !f.matricula.trim() || !f.partido) return say(a, "error", "Completá nombre, apellido, matrícula y partido.");
+    if (!/^\S+@\S+\.\S+$/.test(f.email)) return say(a, "error", "Revisá el email.");
+    if ((f.password || "").length < 8) return say(a, "error", "La contraseña debe tener al menos 8 caracteres.");
+    if (!f.acepto) return say(a, "error", "Necesitamos que confirmes que sos colegiado/a.");
+    const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
+    const perfil = { nombre: f.nombre.trim(), apellido: f.apellido.trim(), matricula: f.matricula.trim(), partido: f.partido, telefono: (f.telefono || "").trim() };
+    const { data, error } = await NI.signUp({ email: f.email.trim(), password: f.password, perfil });
+    b.disabled = false;
+    if (error) return say(a, "error", traducir(error.message));
+    if (data.needsConfirmation) { e.target.reset(); return say(a, "ok", "¡Listo! Te enviamos un email para confirmar tu dirección. Después verificamos tu matrícula y habilitamos el acceso."); }
+    location.href = "panel.html";
+  });
+});
+</script>
+</body>
+</html>
