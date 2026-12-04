@@ -36,17 +36,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#contactList").innerHTML = links.join("");
   $("#year").textContent = new Date().getFullYear();
 
-  // Novedades públicas
-  const news = (await NI.novedades({ soloPublicas: true })).slice(0, 3);
-  $("#newsGrid").innerHTML = news.length ? news.map(n => `
-    <article class="news reveal">
-      <div class="meta"><span class="tag">${u.esc(n.categoria)}</span><time datetime="${u.esc(n.fecha)}">${u.fecha(n.fecha)}</time></div>
-      <h3>${u.esc(n.titulo)}</h3>
-      <p>${u.esc(n.resumen)}</p>
-      <a href="acceso.html" class="muted" style="font-size:.88rem;font-weight:600">Leer completo en el panel →</a>
-    </article>`).join("") : "";
-  if (!news.length) { $("#novedades").hidden = true; document.querySelectorAll('a[href="#novedades"]').forEach(a => a.hidden = true); }
-
   // Formulario de contacto
   const form = $("#contactForm"), alert = $("#cAlert");
   form.addEventListener("submit", async (e) => {

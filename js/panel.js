@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   /* ---------- Navegación ---------- */
   const esAdmin = p.rol === "admin" && !!NI.admin;
-  const views = ["inicio", "novedades", "modelos", "calculadoras", "capacitaciones", "consultas", "perfil"].concat(esAdmin ? ["admin"] : []);
+  const views = ["inicio", "modelos", "calculadoras", "capacitaciones", "consultas", "perfil"].concat(esAdmin ? ["admin"] : []);
   if (esAdmin) document.querySelectorAll("[data-admin]").forEach(el => el.hidden = false);
   const conAgenda = esAdmin || p.ver_agenda === true;
   if (conAgenda) { views.push("agenda"); document.querySelectorAll("[data-agenda]").forEach(el => el.hidden = false); }
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.body.classList.add("ready");
 
   /* ---------- Contenido ---------- */
-  let news = [], events = [];
+  let events = [];
 
   const dateChip = (iso) => { const d = new Date(iso); return `<div class="date-chip"><span>${d.toLocaleDateString("es-AR", { month: "short" }).replace(".", "")}</span><b>${d.getDate()}</b></div>`; };
   const empty = (t) => `<li class="empty">${t}</li>`;
@@ -86,19 +86,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Carga (y recarga después de cambios en Administración)
   const cargarContenido = async () => {
-    [news, events] = await Promise.all([NI.novedades({}), NI.eventos()]);
-    $("#homeNews").innerHTML = news.slice(0, 4).map(n => `<li><div class="t">${u.esc(n.titulo)}</div><div class="s">${u.fecha(n.fecha)} · ${u.esc(n.categoria)}</div></li>`).join("") || empty("Todavía no hay novedades.");
+    events = await NI.eventos();
     const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)}</div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
     $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
-
-    $("#newsList").innerHTML = news.map(n => `
-      <article class="article">
-        <div class="meta" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
-          <span class="tag">${u.esc(n.categoria)}</span>${n.publico ? "" : '<span class="tag sand">Exclusivo colegiados</span>'}<time>${u.fecha(n.fecha)}</time>
-        </div>
-        <h2>${u.esc(n.titulo)}</h2>
-        <p>${u.esc(n.cuerpo || n.resumen).replace(/\n/g, "<br>")}</p>
-      </article>`).join("") || '<div class="panel empty">Todavía no hay novedades.</div>';
 
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", u.url(e.inscripcion) ? `<a class="btn sm" href="${u.esc(u.url(e.inscripcion))}" target="_blank" rel="noopener">Inscribirme</a></li>` : "</li>")).join("") || empty("No hay capacitaciones programadas.");
   };

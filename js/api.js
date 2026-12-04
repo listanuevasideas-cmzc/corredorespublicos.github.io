@@ -10,20 +10,6 @@
 
   /* ---------- Contenido de ejemplo (se reemplaza por la base) ---------- */
   const DEMO = {
-    novedades: [
-      { id: 1, fecha: "2026-12-01", categoria: "Consejo Directivo", publico: true,
-        titulo: "Primera reunión del nuevo Consejo Directivo",
-        resumen: "Asumimos con cuatro representantes. Te contamos los temas tratados y las propuestas que presentamos.",
-        cuerpo: "En la primera sesión presentamos formalmente nuestras propuestas: capacitación gratuita, revisión de gastos y un plan de comunicación mensual con los colegiados. Vamos a publicar acá un resumen de cada reunión." },
-      { id: 2, fecha: "2026-11-24", categoria: "Ejercicio ilegal", publico: true,
-        titulo: "Cómo denunciar una inmobiliaria que opera sin matrícula",
-        resumen: "Paso a paso para presentar la denuncia y qué información conviene reunir.",
-        cuerpo: "Reuní la dirección, publicaciones en portales o redes, capturas y cualquier dato del responsable. Presentá la denuncia ante el Colegio; el seguimiento lo informamos en esta sección." },
-      { id: 3, fecha: "2026-11-18", categoria: "Informe interno", publico: false,
-        titulo: "Informe de gastos: primer relevamiento",
-        resumen: "Exclusivo para colegiados: el estado de los principales rubros de gasto del Colegio.",
-        cuerpo: "Estamos solicitando la información detallada de gastos fijos y contratos vigentes. Cuando la tengamos completa la vas a ver acá, con nuestro análisis." }
-    ],
     eventos: [
       { id: 1, fecha: "2026-12-12T18:30", titulo: "Contratos de locación: cambios recientes", modalidad: "Virtual", costo: "Sin costo", inscripcion: "" },
       { id: 2, fecha: "2026-12-19T18:30", titulo: "Herramientas digitales para la inmobiliaria", modalidad: "Virtual", costo: "Sin costo", inscripcion: "" },
@@ -73,7 +59,6 @@
       const u = users.find(u => u.id === id); if (!u) return err("Sesión vencida.");
       Object.assign(u.perfil, cambios); ls.set(LS_USERS, users); return { data: {} };
     },
-    async novedades({ soloPublicas }) { return DEMO.novedades.filter(n => !soloPublicas || n.publico); },
     async eventos() { return DEMO.eventos; },
     async agenda() { return { data: [], error: null }; },
     async enviarMensaje(msg) { const m = ls.get(LS_MSGS, []); m.push({ ...msg, fecha: new Date().toISOString() }); ls.set(LS_MSGS, m); return { data: {} }; }
@@ -105,11 +90,6 @@
     async updatePerfil(cambios) {
       const { data } = await sb.auth.getUser();
       return sb.from("perfiles").update(cambios).eq("id", data.user.id);
-    },
-    async novedades({ soloPublicas }) {
-      let q = sb.from("novedades").select("*").order("fecha", { ascending: false });
-      if (soloPublicas) q = q.eq("publico", true);
-      const { data } = await q; return data || [];
     },
     async eventos() {
       const { data } = await sb.from("eventos").select("*").gte("fecha", new Date().toISOString()).order("fecha");

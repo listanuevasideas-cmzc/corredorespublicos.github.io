@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261204q">
+  <link rel="stylesheet" href="css/styles.css?v=20261204r">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -21,7 +21,6 @@
     <a href="index.html" class="brand brand-full" aria-label="Nuevas Ideas, inicio"><img class="brand-logo" src="img/logo-claro.png" alt="Nuevas Ideas · Colegio Activo" width="640" height="539"></a>
     <nav class="side-nav" id="sideNav">
       <a href="#inicio"><svg><use href="#i-home"/></svg>Inicio</a>
-      <a href="#novedades"><svg><use href="#i-news"/></svg>Novedades del Consejo</a>
       <span class="sep">Herramientas</span>
       <a href="#modelos"><svg><use href="#i-file"/></svg>Reservas y contratos</a>
       <a href="#calculadoras"><svg><use href="#i-calc"/></svg>Calculadoras</a>
@@ -57,22 +56,10 @@
           <a class="tile" href="#calculadoras"><div class="ico"><svg><use href="#i-calc"/></svg></div><h3>Calculadoras</h3><p>Honorarios, alquileres y fechas de ajuste.</p></a>
           <a class="tile" href="#capacitaciones"><div class="ico"><svg><use href="#i-graduation"/></svg></div><h3>Capacitaciones</h3><p>Próximos cursos sin costo.</p></a>
         </div>
-        <div class="two-col">
-          <div class="panel">
-            <div class="panel-head"><h2>Últimas novedades</h2><a href="#novedades">Ver todas</a></div>
-            <ul class="list" id="homeNews"></ul>
-          </div>
-          <div class="panel">
+        <div class="panel">
             <div class="panel-head"><h2>Próximas capacitaciones</h2><a href="#capacitaciones">Agenda</a></div>
             <ul class="list" id="homeEvents"></ul>
-          </div>
         </div>
-      </section>
-
-      <!-- NOVEDADES -->
-      <section class="view" id="v-novedades">
-        <div class="view-head"><h1>Novedades del Consejo</h1><p>Resúmenes de cada reunión, avances de las propuestas e informes exclusivos para colegiados.</p></div>
-        <div id="newsList"></div>
       </section>
 
       <!-- MODELOS -->
@@ -218,7 +205,6 @@
         <div class="view-head"><h1>Administración</h1><p>Aprobá colegiados y cargá el contenido del panel. Sólo lo ven los administradores.</p></div>
         <div class="toolbar" id="admTabs" role="tablist">
           <button class="chip" data-tab="colegiados" aria-pressed="true">Colegiados <span class="count" id="cntPend" hidden></span></button>
-          <button class="chip" data-tab="novedades" aria-pressed="false">Novedades</button>
           <button class="chip" data-tab="eventos" aria-pressed="false">Capacitaciones</button>
           <button class="chip" data-tab="contactos" aria-pressed="false">Contactos</button>
           <button class="chip" data-tab="mensajes" aria-pressed="false">Mensajes <span class="count" id="cntMsg" hidden></span></button>
@@ -250,10 +236,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204q"></script>
-<script src="js/icons.js?v=20261204q"></script>
-<script src="js/api.js?v=20261204q"></script>
-<script src="js/admin.js?v=20261204q"></script>
-<script src="js/panel.js?v=20261204q"></script>
+<script src="js/config.js?v=20261204r"></script>
+<script src="js/icons.js?v=20261204r"></script>
+<script src="js/api.js?v=20261204r"></script>
+<script src="js/admin.js?v=20261204r"></script>
+<script src="js/panel.js?v=20261204r"></script>
 </body>
 </html>

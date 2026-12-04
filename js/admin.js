@@ -86,18 +86,6 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       ],
       fila: (c) => `<div class="t">${u.esc(c.nombre)} ${c.etiqueta ? `<span class="tag sand">${u.esc(c.etiqueta)}</span>` : ""}</div><div class="s">${[c.telefono, c.email].filter(Boolean).map(u.esc).join(" · ")}</div>`
     },
-    novedades: {
-      titulo: "Novedades", nuevo: "Nueva novedad", orden: "fecha",
-      campos: [
-        { k: "titulo", label: "Título", req: true },
-        { k: "categoria", label: "Categoría", req: true, def: "Consejo Directivo", opciones: ["Consejo Directivo", "Informe interno", "Ejercicio ilegal", "Capacitación", "Normativa", "Institucional"] },
-        { k: "fecha", label: "Fecha", tipo: "date", req: true, def: hoy() },
-        { k: "resumen", label: "Resumen", tipo: "area", rows: 2, hint: "Una o dos líneas. Es lo que se ve en la página pública." },
-        { k: "cuerpo", label: "Texto completo", tipo: "area", rows: 8 },
-        { k: "publico", label: "Mostrar también en la página pública (si no, sólo la ven los colegiados)", tipo: "check" }
-      ],
-      fila: (n) => `<div class="t">${u.esc(n.titulo)}</div><div class="s">${u.fecha(n.fecha)} · ${u.esc(n.categoria)} · ${n.publico ? '<span class="tag">Pública</span>' : '<span class="tag sand">Sólo colegiados</span>'}</div>`
-    },
     eventos: {
       titulo: "Capacitaciones", nuevo: "Nueva capacitación", orden: "fecha",
       campos: [
@@ -221,7 +209,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       toast("Mensaje borrado."); await contadores(); return vistaMensajes();
     }
 
-    // Contenido (novedades / eventos / contactos)
+    // Contenido (eventos / contactos)
     const T = TABLAS[tab]; if (!T) return;
     if (acc === "nuevo" || acc === "editar") {
       const fila = acc === "editar" ? filas.find(f => String(f.id) === id) : null;

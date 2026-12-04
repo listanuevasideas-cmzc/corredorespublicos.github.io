@@ -7,9 +7,9 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Página pública: compromisos, herramientas, novedades, representantes, contacto |
+| `index.html` | Página pública: compromisos, herramientas, representantes, contacto |
 | `acceso.html` | Ingreso y registro (nombre, matrícula, partido, email, contraseña) |
-| `panel.html` | Área privada: novedades, reservas y contratos, calculadoras, capacitaciones, consultas, perfil |
+| `panel.html` | Área privada: reservas y contratos, calculadoras, capacitaciones, consultas, perfil |
 | `documentos/` | Reserva, contrato de alquiler y boleto (sólo colegiados aprobados). Copia de "Reservas template" |
 | `js/config.js` | **Lo único que hay que editar a mano**: claves de Supabase, contacto, representantes, equipo |
 | `js/api.js` | Registro/login y lectura de datos (Supabase o modo demostración) |
@@ -30,11 +30,10 @@ Los administradores ven **Administración** al final del menú del panel. Desde 
 - **Colegiados**: aprobar o rechazar registros (verificar antes la matrícula en el padrón), “Avisar” abre un email listo
   para el colegiado, dar o quitar la agenda, quitar el acceso.
 - **Contactos**: cargar, editar y borrar contactos de la agenda. Los registrados aparecen solos.
-- **Novedades**: crear, editar y borrar. Si se marca “Mostrar también en la página pública”, aparece en la portada.
 - **Capacitaciones**: fecha, hora, modalidad y link de inscripción (por ejemplo un Google Form).
 - **Mensajes**: lo que llega del formulario de contacto y de “Consultas y denuncias”; responder, marcar leído, borrar.
 
-Todo eso también se puede hacer desde Supabase → Table Editor (tablas `perfiles`, `novedades`, `eventos`, `mensajes`).
+Todo eso también se puede hacer desde Supabase → Table Editor (tablas `perfiles`, `eventos`, `mensajes`).
 
 ## Ideas para sumar al área privada
 
