@@ -4,11 +4,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (!NI.live) document.body.insertAdjacentHTML("afterbegin", '<div class="demo-bar">Modo demostración: el registro y los mensajes se guardan sólo en este navegador.</div>');
 
-  // Header: borde al hacer scroll + menú móvil
-  const header = $(".site-header"), nav = $("#nav"), toggle = $(".nav-toggle");
-  // Con margen para que no "titile" al achicarse la barra
+  // Header: en escritorio el logo se compacta al bajar. Con margen para que no "titile".
+  const header = $(".site-header");
   const onScroll = () => { if (scrollY > 80) header.classList.add("scrolled"); else if (scrollY < 4) header.classList.remove("scrolled"); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  // Menú móvil
+  const nav = $("#nav"), toggle = $(".nav-toggle");
   toggle.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
     toggle.setAttribute("aria-expanded", open);
@@ -18,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Si ya hay sesión, el botón lleva al panel
   NI.getUser().then((user) => {
-    if (user) { const a = $("[data-auth-link]"); a.textContent = "Mi panel"; a.href = "panel.html"; }
+    if (user) document.querySelectorAll("[data-auth-link]").forEach(a => { a.textContent = "Mi panel"; a.href = "panel.html"; });
   });
 
   // Representantes

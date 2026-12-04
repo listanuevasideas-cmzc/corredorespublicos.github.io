@@ -83,28 +83,45 @@ p { margin: 0 0 1em; }
 .sidebar .brand-logo { height: 118px; }
 
 /* ---------- Header público ---------- */
-.site-header { --hh: 156px; position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.site-header { --hh: 156px; position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .site-header.scrolled { --hh: 74px; border-color: var(--line); }
-/* Logo completo arriba; al bajar, la barra se achica y queda el nombre */
-.brand-header { position: relative; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: var(--hh); gap: 1rem; transition: height .25s ease; }
+/* Escritorio: logo completo arriba; al bajar, la barra se achica y queda el nombre */
+.brand-header { position: relative; margin-right: auto; min-width: 0; }
 .brand-header .logo-top { height: calc(var(--hh) - 16px); width: auto; transition: height .25s ease, opacity .2s ease; }
 .brand-header .brand-text { position: absolute; left: 0; top: 50%; transform: translateY(-50%); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
 .site-header.scrolled .logo-top { height: 0; opacity: 0; }
 .site-header.scrolled .brand-header .brand-text { position: static; transform: none; opacity: 1; }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: var(--hh); gap: 1rem; transition: height .25s ease; }
 .nav { display: flex; align-items: center; gap: 1.8rem; }
 .nav a:not(.btn) { color: var(--ink-2); font-size: .94rem; font-weight: 500; }
 .nav a:not(.btn):hover { color: var(--ink); }
-.nav-toggle { display: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--ink); }
-.nav-toggle svg { width: 26px; height: 26px; }
+.nav-cta { display: none; }
+.nav-toggle { display: none; background: none; border: 0; padding: 8px; margin-right: -8px; cursor: pointer; color: var(--ink); }
+.nav-toggle svg { width: 26px; height: 26px; display: block; }
 @media (max-width: 900px) {
-  .nav-toggle { display: block; }
-  .site-header { --hh: 120px; }
-  .site-header.scrolled { --hh: 68px; }
-  .nav { position: fixed; inset: var(--hh) 0 auto 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 16px 20px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .2s; }
-  .nav.open { transform: none; opacity: 1; pointer-events: auto; }
+  /* Celular y tablet: siempre barra baja con el nombre */
+  .site-header, .site-header.scrolled { --hh: 64px; border-color: var(--line); }
+  .brand-header .logo-top { display: none; }
+  .brand-header .brand-text, .site-header.scrolled .brand-header .brand-text { position: static; transform: none; opacity: 1; }
+  .site-header .wrap { gap: .5rem; padding: 0 16px; }
+  .brand-header .brand-text b { font-size: 1.25rem; }
+  .brand-header .brand-text small { font-size: .58rem; letter-spacing: .26em; text-transform: uppercase; }
+  .nav-cta { display: inline-flex; flex: none; white-space: nowrap; }
+  .nav-toggle { display: block; flex: none; }
+  .nav { position: fixed; inset: var(--hh) 0 auto 0; flex-direction: column; align-items: stretch; gap: 0; padding: 4px 16px 12px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); transform: translateY(-8px); opacity: 0; visibility: hidden; transition: .2s; }
+  .nav.open { transform: none; opacity: 1; visibility: visible; }
   .nav a:not(.btn) { padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 1rem; }
-  .nav .btn { margin-top: 14px; }
+  .nav a:nth-last-child(2) { border-bottom: 0; }
+  .nav .nav-desk { display: none; }
+}
+/* Portada en celular: menos aire y botones a lo ancho */
+@media (max-width: 560px) {
+  .hero { padding-top: 24px; }
+  .hero .eyebrow { font-size: .68rem; letter-spacing: .1em; }
+  .hero-grid .eyebrow::before { display: none; }
+  .hero h1 { font-size: clamp(2.1rem, 10vw, 2.6rem); }
+  .hero .lead { margin: 1rem 0 1.4rem; font-size: 1.05rem; }
+  .hero-cta .btn { width: 100%; justify-content: center; }
 }
 
 /* ---------- Hero ---------- */
