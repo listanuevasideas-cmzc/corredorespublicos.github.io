@@ -330,7 +330,16 @@ textarea.input { min-height: 130px; resize: vertical; }
   .table td.hide-sm { display: none; }
 }
 
-.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-col { display: grid; gap: 20px; min-width: 0; }
+.form { align-content: start; }
+.form .row > * { min-width: 0; }
+.form .row .field { display: flex; flex-direction: column; justify-content: flex-end; }
+.form > .hint { font-size: .8rem; line-height: 1.5; color: var(--muted); margin-top: -8px; }
+.calc .result { margin-top: 0; }
+.result div > b { white-space: nowrap; }
+details.mas summary { cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--accent); }
+details.mas > .form { margin-top: 14px; }
 @media (max-width: 1000px) { .calc-grid { grid-template-columns: 1fr; } }
 .calc { padding: 24px; }
 .calc h2 { font-family: var(--sans); font-size: 1.08rem; font-weight: 600; letter-spacing: 0; margin-bottom: .2rem; }

@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       (iva ? line("IVA incluido", money(t * iva, cur)) : "") + line("Total honorarios", money(t * (1 + iva), cur), "total");
   };
   const proyectar = () => {
-    const m = num($("#aMonto").value), inf = num($("#pInf").value), cada = +$("#pCada").value, plazo = +$("#pPlazo").value;
+    const m = num($("#pMonto").value), inf = num($("#pInf").value), cada = +$("#pCada").value, plazo = +$("#pPlazo").value;
     if (!(m > 0) || isNaN(inf) || inf <= -100) { $("#pRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler vigente y la inflación estimada.</span>'; return; }
     const [y, mo] = $("#pDesde").value.split("-").map(Number);
     const cuando = (k) => { if (!y) return `Mes ${k + 1}`; const t = new Date(y, mo - 1 + k, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
@@ -118,10 +118,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("#pRes").innerHTML = line(`${cuando(0)} (actual)`, money(m)) + filas + line(`Total estimado en ${plazo} meses`, money(total), "total");
   };
   const alq = () => {
-    proyectar();
     const m = num($("#aMonto").value), i = num($("#aIni").value), f = num($("#aFin").value), pDir = num($("#aPct").value);
     const pct = i > 0 && f > 0 ? (f / i - 1) * 100 : pDir;
     if (!(m > 0) || isNaN(pct)) { $("#aRes").innerHTML = '<span class="muted" style="font-size:.9rem">Ingresá el alquiler y los índices (o la variación).</span>'; return; }
+    if ($("#aMesIni").value && +$("#aMesFin").selectedIndex >= +$("#aMesIni").selectedIndex) { $("#aRes").innerHTML = '<span class="muted" style="font-size:.9rem">El mes final tiene que ser posterior al mes base.</span>'; return; }
     const n = m * (1 + pct / 100);
     $("#aRes").innerHTML = line("Variación aplicada", pct.toLocaleString("es-AR", { maximumFractionDigits: 2 }) + " %") + line("Aumento", money(n - m)) + line("Nuevo alquiler", money(n), "total");
   };
@@ -136,7 +136,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const fin = addM(dur); fin.setDate(fin.getDate() - 1);
     $("#fRes").innerHTML = (out || line("Ajustes", "Sin ajustes en el plazo")) + line("Vencimiento", f(fin), "total");
   };
-  [["#calcHon", hon], ["#calcAlq", alq], ["#calcFechas", fechas]].forEach(([s, fn]) => { const el = $(s); el.addEventListener("input", fn); el.addEventListener("change", fn); el.addEventListener("submit", e => e.preventDefault()); fn(); });
+  // La estimación copia el alquiler de arriba hasta que se escriba otro
+  let montoPropio = false;
+  $("#pMonto").addEventListener("input", () => { montoPropio = true; });
+  $("#aMonto").addEventListener("input", () => { if (!montoPropio) { $("#pMonto").value = $("#aMonto").value; proyectar(); } });
+  [["#calcHon", hon], ["#calcAlq", alq], ["#calcEst", proyectar], ["#calcFechas", fechas]].forEach(([s, fn]) => { const el = $(s); el.addEventListener("input", fn); el.addEventListener("change", fn); el.addEventListener("submit", e => e.preventDefault()); fn(); });
 
   /* ---------- IPC oficial (INDEC, publicado en datos.gob.ar) ---------- */
   (async () => {
@@ -151,23 +155,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       ini.innerHTML = '<option value="">Elegir…</option>' + opciones;
       fin.innerHTML = '<option value="">Elegir…</option>' + opciones;
       fin.selectedIndex = 1;
+      ini.selectedIndex = Math.min(4, datos.length); // por defecto, los últimos 3 meses
       ini.disabled = fin.disabled = false;
       // Inflación sugerida: promedio mensual de los últimos 3 meses publicados
       if (datos.length > 3 && !$("#pInf").value) {
         const prom = (Math.pow(datos[0][1] / datos[3][1], 1 / 3) - 1) * 100;
         $("#pInf").value = prom.toFixed(2).replace(".", ",");
-        $("#pInfNota").textContent = "Sugerida: promedio de los últimos 3 meses del IPC. Se puede cambiar.";
+        $("#pInfNota").textContent = "Inflación sugerida: promedio de los últimos 3 meses del IPC. Se puede cambiar.";
         proyectar();
       }
-      nota.innerHTML = `IPC Nacional nivel general (INDEC), base dic. 2016. Último publicado: <b>${u.esc(mes(datos[0][0]))}</b>. <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" rel="noopener">Ver en INDEC</a>. La variación va del cierre del mes base al cierre del mes final.`;
+      nota.innerHTML = `IPC nacional del INDEC, publicado hasta <b>${u.esc(mes(datos[0][0]))}</b>. <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" rel="noopener">Ver en INDEC</a>`;
       const poner = (sel, campo) => { campo.value = sel.value ? sel.value.replace(".", ",") : ""; };
       const usar = () => { poner(ini, $("#aIni")); poner(fin, $("#aFin")); $("#aPct").value = ""; alq(); };
       ini.addEventListener("change", usar); fin.addEventListener("change", usar);
+      if (!$("#aIni").value && !$("#aFin").value && !$("#aPct").value) usar();
       // Si se escribe a mano (otro índice), los meses dejan de aplicar
       ["#aIni", "#aFin", "#aPct"].forEach(s => $(s).addEventListener("input", () => { ini.value = fin.value = ""; }));
     } catch (e) {
       ini.innerHTML = fin.innerHTML = '<option value="">No disponible</option>';
       nota.textContent = "No se pudo consultar el IPC oficial. Cargá los índices a mano.";
+      $("#aManual").open = true;
     }
   })();
 

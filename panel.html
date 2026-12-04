@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261204n">
+  <link rel="stylesheet" href="css/styles.css?v=20261204o">
   <style>body{visibility:hidden}body.ready{visibility:visible}</style>
 </head>
 <body>
@@ -93,6 +93,28 @@
       <section class="view" id="v-calculadoras">
         <div class="view-head"><h1>Calculadoras</h1><p>Cálculos rápidos para presupuestar y explicarle a tu cliente. Los porcentajes son editables: verificá siempre los aranceles vigentes.</p></div>
         <div class="calc-grid">
+          <div class="calc-col">
+          <form class="panel calc form" id="calcAlq" novalidate>
+            <div><h2>Actualización de alquiler</h2><p>Con el IPC oficial del INDEC o con el índice que cargues.</p></div>
+            <div class="field"><label for="aMonto">Alquiler vigente ($)</label><input class="input" id="aMonto" inputmode="decimal" placeholder="Ej: 450000"></div>
+            <div class="row">
+              <div class="field"><label for="aMesIni">IPC: mes base</label><select class="input" id="aMesIni" disabled><option value="">Cargando…</option></select></div>
+              <div class="field"><label for="aMesFin">IPC: mes final</label><select class="input" id="aMesFin" disabled><option value="">Cargando…</option></select></div>
+            </div>
+            <div class="hint" id="aFuente">Buscando el IPC oficial…</div>
+            <div class="result" id="aRes"></div>
+            <details class="mas" id="aManual">
+              <summary>Usar otro índice (ICL, CasaPropia, etc.)</summary>
+              <div class="form">
+                <div class="row">
+                  <div class="field"><label for="aIni">Índice al inicio</label><input class="input" id="aIni" inputmode="decimal" placeholder="Ej: 18,52"></div>
+                  <div class="field"><label for="aFin">Índice al final</label><input class="input" id="aFin" inputmode="decimal" placeholder="Ej: 23,10"></div>
+                </div>
+                <div class="field"><label for="aPct">…o variación directa (%)</label><input class="input" id="aPct" inputmode="decimal" placeholder="Si no tenés los índices"></div>
+              </div>
+            </details>
+          </form>
+
           <form class="panel calc form" id="calcHon" novalidate>
             <div><h2>Honorarios de una operación</h2><p>Compraventa o locación: cuánto le corresponde a cada parte.</p></div>
             <div class="field"><label for="hMonto">Monto de la operación</label><input class="input" id="hMonto" inputmode="decimal" placeholder="Ej: 85000"></div>
@@ -106,28 +128,20 @@
             </div>
             <div class="result" id="hRes"></div>
           </form>
-
-          <form class="panel calc form" id="calcAlq" novalidate>
-            <div><h2>Actualización de alquiler por índice</h2><p>Elegí los meses y toma el IPC oficial del INDEC, o cargá a mano otro índice (ICL, CasaPropia, etc.).</p></div>
-            <div class="field"><label for="aMonto">Alquiler vigente ($)</label><input class="input" id="aMonto" inputmode="decimal" placeholder="Ej: 450000"></div>
+          </div>
+          <div class="calc-col">
+          <form class="panel calc form" id="calcEst" novalidate>
+            <div><h2>Estimación de alquiler a futuro</h2><p>Con una inflación mensual supuesta. El valor que rija lo define el índice que se publique.</p></div>
             <div class="row">
-              <div class="field"><label for="aMesIni">IPC: mes base</label><select class="input" id="aMesIni" disabled><option value="">Cargando…</option></select></div>
-              <div class="field"><label for="aMesFin">IPC: mes final</label><select class="input" id="aMesFin" disabled><option value="">Cargando…</option></select></div>
+              <div class="field"><label for="pMonto">Alquiler vigente ($)</label><input class="input" id="pMonto" inputmode="decimal" placeholder="Ej: 450000"></div>
+              <div class="field"><label for="pInf">Inflación mensual (%)</label><input class="input" id="pInf" inputmode="decimal" placeholder="Ej: 2,2"></div>
             </div>
-            <div class="hint" id="aFuente">Buscando el IPC oficial…</div>
-            <div class="row">
-              <div class="field"><label for="aIni">Índice al inicio</label><input class="input" id="aIni" inputmode="decimal" placeholder="Ej: 18,52"></div>
-              <div class="field"><label for="aFin">Índice al final</label><input class="input" id="aFin" inputmode="decimal" placeholder="Ej: 23,10"></div>
-            </div>
-            <div class="field"><label for="aPct">…o variación directa (%)</label><input class="input" id="aPct" inputmode="decimal" placeholder="Si no tenés los índices"></div>
-            <div class="result" id="aRes"></div>
-            <div><h2>Estimación a futuro</h2><p>Proyecta el alquiler vigente con una inflación mensual supuesta. No es el valor que va a regir: eso lo define el índice que se publique.</p></div>
-            <div class="field"><label for="pInf">Inflación mensual estimada (%)</label><input class="input" id="pInf" inputmode="decimal" placeholder="Ej: 2,2"><div class="hint" id="pInfNota">Se puede cambiar.</div></div>
+            <div class="hint" id="pInfNota">Podés cambiar la inflación estimada.</div>
             <div class="row">
               <div class="field"><label for="pCada">Ajuste cada</label><select class="input" id="pCada"><option value="1">1 mes</option><option value="2">2 meses</option><option value="3" selected>3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></div>
               <div class="field"><label for="pPlazo">Proyectar</label><select class="input" id="pPlazo"><option value="6">6 meses</option><option value="12" selected>12 meses</option><option value="24">24 meses</option><option value="36">36 meses</option></select></div>
             </div>
-            <div class="field"><label for="pDesde">Último ajuste (o inicio del contrato)</label><input class="input" id="pDesde" type="month"></div>
+            <div class="field"><label for="pDesde">Último ajuste o inicio (opcional)</label><input class="input" id="pDesde" type="month"></div>
             <div class="result" id="pRes"></div>
           </form>
 
@@ -140,6 +154,7 @@
             <div class="field"><label for="fCada">Ajuste cada</label><select class="input" id="fCada"><option value="3">3 meses</option><option value="4">4 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></div>
             <div class="result" id="fRes"></div>
           </form>
+          </div>
         </div>
       </section>
 
@@ -226,10 +241,10 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261204n"></script>
-<script src="js/icons.js?v=20261204n"></script>
-<script src="js/api.js?v=20261204n"></script>
-<script src="js/admin.js?v=20261204n"></script>
-<script src="js/panel.js?v=20261204n"></script>
+<script src="js/config.js?v=20261204o"></script>
+<script src="js/icons.js?v=20261204o"></script>
+<script src="js/api.js?v=20261204o"></script>
+<script src="js/admin.js?v=20261204o"></script>
+<script src="js/panel.js?v=20261204o"></script>
 </body>
 </html>
