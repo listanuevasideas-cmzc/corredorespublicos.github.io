@@ -136,7 +136,7 @@ p { margin: 0 0 1em; }
 @media (max-width: 600px) { .pillars { grid-template-columns: 1fr; } }
 
 /* Herramientas (teaser área privada) */
-.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .tool { position: relative; border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius); padding: 26px 22px; background: rgba(255,255,255,.03); transition: border-color .2s, background .2s; }
 .tool:hover { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
 .tool .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(201,166,107,.14); color: var(--sand); margin-bottom: 18px; }
@@ -146,8 +146,7 @@ p { margin: 0 0 1em; }
 .tool .lock { position: absolute; top: 20px; right: 20px; color: #6d7f99; width: 16px; height: 16px; }
 .tools-cta { margin-top: 40px; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .tools-cta p { margin: 0; color: #9fb0c8; }
-@media (max-width: 1000px) { .tools { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .tools { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .tools { grid-template-columns: 1fr; } }
 
 /* Novedades */
 .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
