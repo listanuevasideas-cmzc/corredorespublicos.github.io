@@ -21,7 +21,7 @@ window.NI_CONFIG = {
     { nombre: "Ezequiel Curzio", partido: "Zárate", cargo: "Consejero", foto: "img/equipo/curzio.jpg" },
     { nombre: "Camila Muñoz",    partido: "Escobar", cargo: "Consejera", foto: "img/equipo/munoz.jpg" },
     { nombre: "Sonia Ratner",    partido: "Escobar", cargo: "Consejera", foto: "img/equipo/ratner.jpg" },
-    { nombre: "Claudia Giordano", partido: "",       cargo: "Consejera", foto: "img/equipo/giordano.jpg" }
+    { nombre: "Claudia Giordano", partido: "Campana", cargo: "Consejera", foto: "img/equipo/giordano.jpg" }
   ],
 
   // Resto del equipo de la lista (se muestra debajo de los representantes;
@@ -31,7 +31,7 @@ window.NI_CONFIG = {
     ["María Rosa Hernández", "Zárate"], ["Camila Muñoz", "Escobar"], ["Matías Rodríguez Llauro", "Escobar"],
     ["Pablo Petrocino", "Zárate"], ["Ernesto Palermo", "Lima"], ["David Paz", "Zárate"], ["Sergio De Grandis", "Zárate"],
     ["Sebastián Ñuta", "Zárate"], ["Jorge Acuña", "Garín"], ["Christian Erlichi", "Zárate"], ["Nelson Di Bello", "Zárate"],
-    ["Sonia Ratner", "Escobar"], ["Claudia Giordano", ""], ["Walter Velazco", "Escobar"]
+    ["Sonia Ratner", "Escobar"], ["Claudia Giordano", "Campana"], ["Walter Velazco", "Escobar"]
   ],
   // Fotos disponibles en img/equipo/: pablo-t, guglielmi, mucharaz-1, hernandez, camila, llauro,
   // petroccino, palermo, paz, de-grandis, nuta, acuna, erlichi, nelson, sonia, velazco (.jpg)
