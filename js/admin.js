@@ -146,6 +146,29 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         || `<li class="empty">Todavía no hay ${T.titulo.toLowerCase()}. Tocá “${T.nuevo}”.</li>`}</ul></div>`;
   }
 
+  // Contactos = registrados en el sitio (automáticos) + los cargados a mano: lo mismo que alimenta la agenda
+  async function vistaContactos() {
+    const T = TABLAS.contactos;
+    body.innerHTML = '<div class="panel empty">Cargando…</div>';
+    const { data } = await A.todas("contactos", T.orden, T.asc);
+    filas = data;
+    const nom = (p) => [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)";
+    const items = [
+      ...perfiles.filter(p => p.estado !== "rechazado").map(p => ({ orden: nom(p), html: `<li class="adm-row"><div class="adm-main">
+          <div class="t">${u.esc(nom(p))} <span class="tag sand">${p.estado === "pendiente" ? "Pendiente de verificación" : "Registrado"}</span>${p.oculto_agenda ? ' <span class="tag warn">Fuera de la agenda</span>' : ""}</div>
+          <div class="s">${[p.telefono, p.email, p.matricula ? "Matrícula " + p.matricula : "", p.partido].filter(Boolean).map(u.esc).join(" · ")}</div></div>
+          <div class="adm-acc">${p.oculto_agenda
+            ? `<button class="btn sm ghost" data-acc="mostrar" data-id="${p.id}">Volver a la agenda</button>`
+            : `<button class="btn sm ghost danger" data-acc="ocultar" data-id="${p.id}">Eliminar</button>`}</div></li>` })),
+      ...filas.map(f => ({ orden: f.nombre, html: `<li class="adm-row"><div class="adm-main">${T.fila(f)}</div>
+          <div class="adm-acc"><button class="btn sm ghost" data-acc="editar" data-id="${f.id}">Editar</button><button class="btn sm ghost danger" data-acc="borrar" data-id="${f.id}">Eliminar</button></div></li>` }))
+    ].sort((a, b) => a.orden.localeCompare(b.orden, "es"));
+    body.innerHTML = `
+      <div class="toolbar"><button class="btn sm" data-acc="nuevo">+ ${T.nuevo}</button></div>
+      <div class="panel"><ul class="list adm-list">${items.map(i => i.html).join("") || '<li class="empty">Todavía no hay contactos.</li>'}</ul></div>
+      <p class="note">Los registrados en el sitio aparecen solos. “Eliminar” los saca de la agenda, pero su cuenta sigue activa.</p>`;
+  }
+
   function vistaMensajes() {
     body.innerHTML = `<div class="panel"><ul class="list adm-list">${mensajes.map(m => `
       <li class="adm-row ${m.leido ? "" : "nuevo"}">
@@ -166,6 +189,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     document.querySelectorAll("#admTabs [data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
     if (tab === "colegiados") vistaColegiados();
     else if (tab === "mensajes") vistaMensajes();
+    else if (tab === "contactos") await vistaContactos();
     else await vistaTabla(tab);
   }
 
@@ -185,16 +209,18 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       aprobar: [{ estado: "aprobado" }, `${nombreP} aprobado/a. Tocá “Avisar” para mandarle el email.`],
       rechazar: [{ estado: "rechazado" }, `${nombreP} rechazado/a.`],
       mostrar: [{ oculto_agenda: false }, `${nombreP} volvió a la agenda.`],
+      ocultar: [{ oculto_agenda: true }, `${nombreP} salió de la agenda.`],
       suspender: [{ estado: "rechazado", ver_agenda: false }, `Se quitó el acceso a ${nombreP}.`]
     };
     if (cambiosPerfil[acc]) {
+      if (acc === "ocultar" && !confirm(`¿Eliminar a ${nombreP} de la agenda? Su cuenta sigue activa.`)) return;
       if ((acc === "rechazar" || acc === "suspender") && !confirm(`¿${acc === "rechazar" ? "Rechazar" : "Quitar el acceso a"} ${nombreP}?`)) return;
       b.disabled = true;
       const { error } = await A.setPerfil(id, cambiosPerfil[acc][0]);
       if (fallo(error)) { b.disabled = false; return; }
       toast(cambiosPerfil[acc][1]);
-      if (acc === "mostrar") refrescar();
-      await contadores(); if (acc === "aprobar") filtro = "aprobado"; return vistaColegiados();
+      if (acc === "mostrar" || acc === "ocultar" || acc === "aprobar") refrescar();
+      await contadores(); if (acc === "aprobar") filtro = "aprobado"; return mostrar();
     }
 
     // Mensajes
@@ -216,14 +242,14 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       return abrirForm(fila ? "Editar" : T.nuevo, T.campos, fila, async (datos) => {
         const { error } = await A.guardar(tab, datos);
         if (error) return "No se pudo guardar: " + error.message;
-        toast("Guardado."); await vistaTabla(tab); refrescar();
+        toast("Guardado."); await mostrar(); refrescar();
       });
     }
     if (acc === "borrar") {
       const fila = filas.find(f => String(f.id) === id);
       if (!confirm(`¿Borrar “${fila?.titulo || fila?.nombre}”? No se puede deshacer.`)) return;
       if (fallo((await A.borrar(tab, Number(id))).error)) return;
-      toast("Borrado."); await vistaTabla(tab); refrescar();
+      toast("Borrado."); await mostrar(); refrescar();
     }
   });
 
