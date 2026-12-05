@@ -54,11 +54,11 @@ for c in cursos:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{e(c["titulo"])} · Nuevas Ideas</title>
+  <title>{e(c["titulo"])} · Colegio Activo</title>
   <meta name="robots" content="noindex">
   <meta name="description" content="{e(descripcion)}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Nuevas Ideas · Espacio Colegiados">
+  <meta property="og:site_name" content="Colegio Activo">
   <meta property="og:url" content="{SITIO}curso/{n}.html">
   <meta property="og:title" content="{e(c["titulo"])}">
   <meta property="og:description" content="{e(descripcion)}">

@@ -10,19 +10,9 @@ window.NI_CONFIG = {
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nYWNyZnlwZmFlcWZ6d2NiYnliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDg0MDEsImV4cCI6MjExMTkyNDQwMX0.v7IOtEweRCaK_nqeBNb94_6RKKoLcQIZ5INBw22gZ0c",
 
   // --- Datos de contacto ----------------------------------------
-  instagram: "https://www.instagram.com/blanca_nuevas_ideas/",
-  email: "",          // ej: "contacto@nuevasideas.org.ar"
+  instagram: "",
+  email: "",          // ej: "contacto@colegioactivo.com.ar"
   whatsapp: "",       // ej: "5493487000000" (sin + ni espacios)
-
-  // --- Representantes en el Consejo Directivo -------------------
-  // Confirmados el 03/12/2026. Si falta la foto o el partido, dejar "" (se muestran iniciales).
-  representantes: [
-    { nombre: "Pablo Turdera",   partido: "Escobar", cargo: "Consejero", foto: "img/equipo/turdera.jpg" },
-    { nombre: "Ezequiel Curzio", partido: "Zárate", cargo: "Consejero", foto: "img/equipo/curzio.jpg" },
-    { nombre: "Camila Muñoz",    partido: "Escobar", cargo: "Consejera", foto: "img/equipo/munoz.jpg" },
-    { nombre: "Sonia Ratner",    partido: "Escobar", cargo: "Consejera", foto: "img/equipo/ratner.jpg" },
-    { nombre: "Claudia Giordano", partido: "Campana", cargo: "Consejera", foto: "img/equipo/giordano.jpg" }
-  ],
 
   // Partidos de la jurisdicción (para el formulario de registro)
   partidos: ["Zárate", "Campana", "Escobar", "Exaltación de la Cruz", "Otro"]

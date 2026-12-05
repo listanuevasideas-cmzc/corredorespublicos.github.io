@@ -1,5 +1,5 @@
 /* ============================================================
-   Nuevas Ideas · Espacio Colegiados — sistema visual
+   Colegio Activo — sistema visual
    ============================================================ */
 :root {
   --ink: #0d1b2a;
@@ -461,3 +461,10 @@ details.mas > .form { margin-top: 14px; }
 .curso-mini { display: block; max-width: 200px; max-height: 120px; border-radius: var(--radius-sm); margin-bottom: 8px; }
 .insc-titulo { font-size: 1.2rem; margin: 0 0 12px; }
 .insc-faltan { margin-top: 28px; }
+
+/* Portada: cómo trabajamos */
+.hero-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
+.hero-list li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; }
+.hero-list svg { width: 22px; height: 22px; flex: none; color: var(--sand); }
+.hero-list li { color: #c7d2e2; }
+.hero-list b { color: #fff; }

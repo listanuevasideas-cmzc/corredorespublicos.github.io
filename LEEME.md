@@ -1,4 +1,6 @@
-# Nuevas Ideas · Espacio Colegiados
+# Colegio Activo (antes “Nuevas Ideas · Espacio Colegiados”)
+
+Desde el 05/12/2026 el sitio se presenta como **Colegio Activo**, de un grupo de martilleros. El vínculo con la lista Nuevas Ideas es sólo sutil (“nuevas ideas” en la portada y el pie): no nombrarla de forma directa ni publicar fotos de sus integrantes. Dominio: colegioactivo.com.ar (DNS en DonWeb).
 
 Sitio nuevo para los colegiados de la jurisdicción Zárate–Campana. Parte pública y área privada con registro.
 El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se tocó.

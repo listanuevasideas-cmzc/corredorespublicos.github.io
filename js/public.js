@@ -22,18 +22,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (user) document.querySelectorAll("[data-auth-link]").forEach(a => { a.textContent = "Mi panel"; a.href = "panel.html"; });
   });
 
-  // Representantes
-  const reps = cfg.representantes || [];
-  const foto = (r, alt) => r.foto ? `<img src="${u.esc(r.foto)}" alt="${alt ? u.esc(r.nombre) : ""}" loading="lazy">` : `<span class="initials" aria-hidden="true">${u.esc(u.iniciales(r.nombre))}</span>`;
-  $("#repMini").innerHTML = reps.map(r => `<figure>${foto(r)}<figcaption>${u.esc(r.nombre)}${r.partido ? `<span>${u.esc(r.partido)}</span>` : ""}</figcaption></figure>`).join("");
-  $("#reps").innerHTML = reps.map(r => `<article class="rep reveal">${foto(r, true)}<div><h3>${u.esc(r.nombre)}</h3><p>${[r.cargo, r.partido].filter(Boolean).map(u.esc).join(" · ")}</p></div></article>`).join("");
-  $("#repCount").textContent = reps.length;
-
   // Contacto
   const links = [];
   if (cfg.email) links.push(`<li><a href="mailto:${u.esc(cfg.email)}"><svg><use href="#i-mail"/></svg>${u.esc(cfg.email)}</a></li>`);
   if (cfg.whatsapp) links.push(`<li><a href="https://wa.me/${u.esc(cfg.whatsapp)}" target="_blank" rel="noopener"><svg><use href="#i-whatsapp"/></svg>WhatsApp</a></li>`);
-  if (cfg.instagram) links.push(`<li><a href="${u.esc(cfg.instagram)}" target="_blank" rel="noopener"><svg><use href="#i-instagram"/></svg>@blanca_nuevas_ideas</a></li>`);
+  if (cfg.instagram) links.push(`<li><a href="${u.esc(cfg.instagram)}" target="_blank" rel="noopener"><svg><use href="#i-instagram"/></svg>Instagram</a></li>`);
   $("#contactList").innerHTML = links.join("");
   $("#year").textContent = new Date().getFullYear();
 
