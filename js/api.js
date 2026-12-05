@@ -70,6 +70,16 @@
   };
 
   /* ---------- Supabase ---------- */
+  // La sesión se comparte entre pestañas: si en otra se entra con otra cuenta, esta página
+  // se recarga para no seguir mostrando permisos que ya no corresponden.
+  let cuenta = null;
+  sb?.auth.onAuthStateChange((_, s) => { if (cuenta && s && s.user.id !== cuenta) { cuenta = null; location.reload(); } });
+  // Si las reglas de la base no dejan tocar la fila, no hay error: se detecta porque no vuelve ninguna
+  const confirmar = async (consulta) => {
+    const { data, error } = await consulta.select("id");
+    if (error || data.length) return { error };
+    return { error: { message: "tu sesión no tiene permiso de administrador. Salí y volvé a ingresar con la cuenta de administrador." } };
+  };
   const real = {
     async signUp({ email, password, perfil }) {
       const { error } = await sb.auth.signUp({
@@ -89,6 +99,7 @@
     async getUser() {
       const { data } = await sb.auth.getUser();
       if (!data.user) return null;
+      cuenta = data.user.id;
       const { data: perfil } = await sb.from("perfiles").select("*").eq("id", data.user.id).single();
       return { id: data.user.id, email: data.user.email, perfil: perfil || { estado: "pendiente" } };
     },
@@ -119,13 +130,13 @@
     /* --- Administración (la base rechaza todo esto si el usuario no es admin) --- */
     admin: {
       async perfiles() { const { data, error } = await sb.from("perfiles").select("*").order("creado", { ascending: false }); return { data: data || [], error }; },
-      async setPerfil(id, cambios) { return sb.from("perfiles").update(cambios).eq("id", id); },
+      async setPerfil(id, cambios) { return confirmar(sb.from("perfiles").update(cambios).eq("id", id)); },
       async todas(tabla, orden, asc) { const { data, error } = await sb.from(tabla).select("*").order(orden, { ascending: !!asc }); return { data: data || [], error }; },
       async guardar(tabla, fila) {
         const { id, ...resto } = fila;
-        return id ? sb.from(tabla).update(resto).eq("id", id) : sb.from(tabla).insert(resto);
+        return confirmar(id ? sb.from(tabla).update(resto).eq("id", id) : sb.from(tabla).insert(resto));
       },
-      async borrar(tabla, id) { return sb.from(tabla).delete().eq("id", id); },
+      async borrar(tabla, id) { return confirmar(sb.from(tabla).delete().eq("id", id)); },
       async inscripciones() { const { data, error } = await sb.from("inscripciones").select("*").order("creado"); return { data: data || [], error }; },
       async subirImagen(blob) {
         const nombre = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
