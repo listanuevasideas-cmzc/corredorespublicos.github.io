@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=Alegreya:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/favicon.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261205k">
+  <link rel="stylesheet" href="css/styles.css?v=20261205l">
 </head>
 <body>
 <div class="auth">
@@ -66,6 +66,7 @@
         </div>
         <div class="field"><label for="upPass">Contraseña</label><input class="input" id="upPass" name="password" type="password" autocomplete="new-password" minlength="8" required><div class="hint">Mínimo 8 caracteres.</div></div>
         <label class="check"><input type="checkbox" name="acepto" required>Declaro ser colegiado/a activo/a y acepto que mis datos se usen para verificar mi matrícula, comunicarme novedades e integrar la agenda interna del Consejo.</label>
+        <label class="check"><input type="checkbox" name="terminos" required>Leí y acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a>. Entiendo que el uso del material es responsabilidad exclusiva mía.</label>
         <div class="alert" id="upAlert" role="status"></div>
         <button class="btn block" type="submit">Crear mi cuenta</button>
       </form>
@@ -74,9 +75,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261205k"></script>
-<script src="js/icons.js?v=20261205k"></script>
-<script src="js/api.js?v=20261205k"></script>
+<script src="js/config.js?v=20261205l"></script>
+<script src="js/icons.js?v=20261205l"></script>
+<script src="js/api.js?v=20261205l"></script>
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
   const $ = (s) => document.querySelector(s);
@@ -133,8 +134,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     if ((f.telefono || "").replace(/\D/g, "").length < 8) return say(a, "error", "Ingresá tu celular, con código de área.");
     if ((f.password || "").length < 8) return say(a, "error", "La contraseña debe tener al menos 8 caracteres.");
     if (!f.acepto) return say(a, "error", "Necesitamos que confirmes que sos colegiado/a.");
+    if (!f.terminos) return say(a, "error", "Para registrarte tenés que aceptar los términos y condiciones.");
     const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
-    const perfil = { nombre: f.nombre.trim(), apellido: f.apellido.trim(), matricula: f.matricula.trim(), partido: f.partido, telefono: (f.telefono || "").trim() };
+    // "v1" es la versión de los términos: la base la exige para crear la cuenta
+    const perfil = { nombre: f.nombre.trim(), apellido: f.apellido.trim(), matricula: f.matricula.trim(), partido: f.partido, telefono: (f.telefono || "").trim(), terminos: "v1" };
     const { data, error } = await NI.signUp({ email: f.email.trim(), password: f.password, perfil });
     b.disabled = false;
     if (error) return say(a, "error", traducir(error.message));
