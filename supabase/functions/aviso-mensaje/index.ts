@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
   try {
     // Puerto 465: Supabase bloquea el 587 en las funciones.
     await nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } }).sendMail({
-      from: { name: "Sitio Colegio Activo", address: user },
+      from: { name: "Sitio corredorespublicos", address: user },
       to: para,
       replyTo: /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(m.email ?? "") ? m.email : undefined,
       subject: `Nuevo mensaje (${limpio(m.tipo) || "Contacto"}) de ${limpio(m.nombre) || "sin nombre"}`,

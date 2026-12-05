@@ -468,3 +468,15 @@ details.mas > .form { margin-top: 14px; }
 .hero-list svg { width: 22px; height: 22px; flex: none; color: var(--sand); }
 .hero-list li { color: #c7d2e2; }
 .hero-list b { color: #fff; }
+
+.no-oficial { margin: 0; background: var(--ink); color: #c7d2e2; text-align: center; font-size: .8rem; padding: 7px 16px; }
+.no-oficial b { color: #fff; }
+
+/* Logo horizontal (sello "cp" + nombre): ya incluye el texto */
+.brand-logo { height: auto; width: min(230px, 100%); }
+.site-footer .brand-logo { height: auto; width: 220px; }
+.sidebar .brand-logo { height: auto; width: 200px; }
+.brand-header .brand-text, .site-header.scrolled .brand-header .brand-text { display: none; }
+.brand-header .logo-top, .site-header.scrolled .logo-top { display: block; width: auto; height: 62px; opacity: 1; }
+.site-header.scrolled .logo-top { height: 46px; }
+@media (max-width: 900px) { .brand-header .logo-top, .site-header.scrolled .logo-top { display: block; height: 42px; } }
