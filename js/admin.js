@@ -138,7 +138,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         const acciones = [];
         if (p.estado !== "aprobado") acciones.push(`<button class="btn sm" data-acc="aprobar" data-id="${p.id}">Aprobar</button>`);
         if (p.estado === "pendiente") acciones.push(`<button class="btn sm ghost" data-acc="rechazar" data-id="${p.id}">Rechazar</button>`);
-        if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al sitio Colegio Activo ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegiados de Colegio Activo:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\nColegio Activo`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
+        if (p.estado === "aprobado" && p.email) acciones.push(`<a class="btn sm ghost" href="${mailto(p.email, "Tu acceso al sitio corredorespublicos ya está habilitado", `Hola ${p.nombre || ""}:\n\nVerificamos tu matrícula y ya podés ingresar al área de colegiados de corredorespublicos:\n${SITIO}acceso.html\n\nCualquier consulta, respondé este correo.\n\nSaludos,\ncorredorespublicos`)}"><svg><use href="#i-mail"/></svg>Avisar</a>`);
         if (p.estado === "aprobado" && p.rol !== "admin") acciones.push(`<select class="input perfil-sel" data-perfil="${p.id}" aria-label="Perfil de ${u.esc(nombre)}">
           <option value="colegiado"${p.ver_agenda ? "" : " selected"}>Colegiado</option>
           <option value="colaborador"${p.ver_agenda ? " selected" : ""}>Colaborador</option></select>`);
@@ -285,7 +285,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
           <p class="adm-msg">${u.esc(m.mensaje).replace(/\n/g, "<br>")}</p>
         </div>
         <div class="adm-acc">
-          ${m.email ? `<a class="btn sm" href="${mailto(m.email, "Re: tu mensaje a Colegio Activo", `Hola ${m.nombre || ""}:\n\n\n\n—\nTu mensaje:\n${m.mensaje}`)}" data-acc="responder" data-id="${m.id}">Responder</a>` : ""}
+          ${m.email ? `<a class="btn sm" href="${mailto(m.email, "Re: tu mensaje a corredorespublicos", `Hola ${m.nombre || ""}:\n\n\n\n—\nTu mensaje:\n${m.mensaje}`)}" data-acc="responder" data-id="${m.id}">Responder</a>` : ""}
           <button class="btn sm ghost" data-acc="${m.leido ? "noleido" : "leido"}" data-id="${m.id}">${m.leido ? "Marcar no leído" : "Marcar leído"}</button>
           <button class="btn sm ghost danger" data-acc="borrarmsg" data-id="${m.id}">Borrar</button>
         </div>

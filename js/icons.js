@@ -1,7 +1,7 @@
 /* Íconos de línea (estilo Lucide). Uso: <svg><use href="#i-nombre"/></svg> */
 (function () {
   const p = {
-    logo: '<path d="M12.5 8.2A16 16 0 1 1 12.5 31.8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="2" y="26.5" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="18" fill="currentColor" stroke="none">Ca</text>',
+    logo: '<path d="M12.5 8.2A16 16 0 1 1 12.5 31.8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="2" y="26.5" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="18" fill="currentColor" stroke="none">cp</text>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',

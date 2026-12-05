@@ -5,9 +5,9 @@ copiar el asunto y pegar el HTML completo en el editor de cada plantilla.
 
 | Archivo | Plantilla en Supabase | Asunto |
 |---|---|---|
-| `1-confirmar-registro.html` | Confirm signup | Confirmá tu email · Colegio Activo |
-| `2-recuperar-clave.html` | Reset password | Restablecé tu contraseña · Colegio Activo |
-| `3-cambio-email.html` | Change email address | Confirmá tu nuevo email · Colegio Activo |
+| `1-confirmar-registro.html` | Confirm signup | Confirmá tu email · corredorespublicos |
+| `2-recuperar-clave.html` | Reset password | Restablecé tu contraseña · corredorespublicos |
+| `3-cambio-email.html` | Change email address | Confirmá tu nuevo email · corredorespublicos |
 
 Importante: el correo gratuito de Supabase sólo envía a miembros del equipo de la organización.
 Para que les llegue a todos los colegiados hay que configurar un SMTP propio (Authentication → Emails → SMTP Settings).
