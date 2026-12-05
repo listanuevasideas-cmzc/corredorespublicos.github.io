@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manual de Reservas y contratos · Nuevas Ideas</title>
+<meta name="robots" content="noindex">
+<style id="niLock">body{visibility:hidden}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js?v=20261205k"></script>
+<script src="../js/api.js?v=20261205k"></script>
+<script>
+/* Sólo para colegiados aprobados */
+(async () => {
+  let u = null; try { u = await window.NI.getUser(); } catch (e) {}
+  if (!u) return location.replace("../acceso.html");
+  if (!u.perfil || u.perfil.estado !== "aprobado") return location.replace("../panel.html");
+  document.getElementById("niLock").remove();
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+  /* Layout: una columna de lectura, índice fijo en escritorio, ilustraciones a ancho completo del texto */
+  :root {
+    --bg: #f6f4ef; --paper: #ffffff; --fg: #17202a; --muted: #5d6873; --line: #dcd7cc;
+    --accent: #0a5670; --accent-soft: #e3eef2; --warn: #8a4b12; --warn-soft: #f7ecdf;
+    --ink-svg: #17202a; --fill-svg: #ffffff; --tint-svg: #eef3f5;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121719; --paper: #1a2225; --fg: #e4eaec; --muted: #9aa7ad; --line: #2f3a3f;
+      --accent: #6fb8cf; --accent-soft: #16313a; --warn: #f0b27a; --warn-soft: #2e2418;
+      --ink-svg: #e4eaec; --fill-svg: #1a2225; --tint-svg: #22303a; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121719; --paper: #1a2225; --fg: #e4eaec; --muted: #9aa7ad; --line: #2f3a3f;
+    --accent: #6fb8cf; --accent-soft: #16313a; --warn: #f0b27a; --warn-soft: #2e2418;
+    --ink-svg: #e4eaec; --fill-svg: #1a2225; --tint-svg: #22303a; color-scheme: dark;
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; max-width: 1080px; margin: 0 auto;
+          padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  nav { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav h2 { font: 600 12px "Inter", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  nav ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  nav a { color: var(--muted); text-decoration: none; display: block; padding: 4px 8px; border-radius: 6px; }
+  nav a:hover, nav a:focus-visible { color: var(--fg); background: var(--accent-soft); outline: none; }
+  main { min-width: 0; }
+  main section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, "Times New Roman", serif; font-weight: 600; text-wrap: balance; line-height: 1.2; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3rem); margin: 0 0 12px; letter-spacing: -.01em; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); margin: 0 0 14px; }
+  h3 { font-size: 1.25rem; margin: 28px 0 8px; }
+  p, li { max-width: 68ch; }
+  .lead { font-size: 1.1rem; color: var(--muted); }
+  .kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 10px; }
+  .fig { margin: 22px 0 28px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .fig svg { display: block; width: 100%; max-width: 100%; height: auto; }
+  .fig img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .fig img.alto { max-width: 520px; margin: 0 auto; max-height: 900px; width: auto; object-fit: contain; object-position: top; }
+  .fig figcaption { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  .fig figcaption b { color: var(--fg); }
+  .nota { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 8px; margin: 18px 0; }
+  .nota b { color: var(--accent); }
+  .aviso { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 8px; margin: 18px 0; }
+  .aviso b { color: var(--warn); }
+  .pasos { counter-reset: paso; list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 12px; }
+  .pasos li { counter-increment: paso; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 12px; align-items: start; }
+  .pasos li::before { content: counter(paso); width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
+                      background: var(--accent); color: var(--paper); font-weight: 600; font-size: 14px; }
+  .tabla-wrap { overflow-x: auto; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  code, .boton { font-family: ui-monospace, Menlo, monospace; font-size: 14px; background: var(--paper); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .boton { font-family: "Inter", sans-serif; font-size: 14px; border-radius: 999px; padding: 3px 12px; }
+  .boton.prim { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 10px 0; background: var(--paper); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 4px; }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; gap: 20px; padding-block: 24px 56px; }
+    nav { position: static; }
+    nav ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<body>
+<div class="wrap">
+<nav aria-label="Índice">
+  <h2>Índice</h2>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#panel">El panel</a></li>
+    <li><a href="#pantalla">Cómo es un documento</a></li>
+    <li><a href="#reserva">1. La reserva</a></li>
+    <li><a href="#alquiler">2. Contrato de alquiler</a></li>
+    <li><a href="#boleto">3. Boleto de compraventa</a></li>
+    <li><a href="#texto">Retocar, imprimir y copiar</a></li>
+    <li><a href="#datos">Guardar y pasar datos</a></li>
+    <li><a href="#problemas">Problemas frecuentes</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="inicio">
+  <p class="kicker">Espacio Colegiados · Nuevas Ideas</p>
+  <h1>Manual de Reservas y contratos</h1>
+  <p class="lead">Cómo armar una reserva, un contrato de alquiler y un boleto de compraventa desde el panel, paso a paso.</p>
+  <p>Los documentos se completan con los datos que cargás. Lo que no completes queda con una línea en blanco para llenar a mano después de imprimir.</p>
+  <div class="aviso"><b>Antes de firmar:</b> los modelos son una ayuda para armar el texto. Revisalos siempre con la normativa vigente, y hacé revisar el contrato por un abogado y el boleto por un escribano la primera vez que los uses.</div>
+  <div class="nota"><b>Imágenes:</b> las capturas son de la pantalla real, cargadas con datos de ejemplo (nombres, DNI y montos inventados). Los dibujos son esquemas de los paneles que no se pudieron capturar.</div>
+</section>
+
+<section id="antes">
+  <h2>Antes de empezar</h2>
+  <p>Necesitás:</p>
+  <ul>
+    <li>Una computadora o celular con un navegador actualizado (Chrome, Safari, Edge o Firefox).</li>
+    <li>Entrar al panel del colegiado con tu cuenta aprobada.</li>
+    <li>Los datos de la inmobiliaria: nombre, corredor, matrícula, oficina y horario. Se cargan una sola vez.</li>
+    <li>El logo de la inmobiliaria, si querés que aparezca en los documentos (archivo JPG o PNG).</li>
+  </ul>
+  <p>Todo se guarda en <b>el navegador de esa computadora</b>. Si usás otra computadora, tenés que exportar el archivo de la operación allá e importarlo acá. Lo explicamos en <a href="#datos">Guardar y pasar datos</a>.</p>
+</section>
+
+<section id="panel">
+  <p class="kicker">Paso 0</p>
+  <h2>El panel: Reservas y contratos</h2>
+  <p>En el menú de la izquierda, dentro de <b>Herramientas</b>, tocá <b>Reservas y contratos</b>. Vas a ver tres tarjetas. Cada una abre un documento en una pestaña nueva.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 300" role="img" aria-labelledby="f1">
+      <title id="f1">Pantalla Reservas y contratos con tres tarjetas</title>
+      <rect x="0" y="0" width="640" height="300" rx="12" fill="var(--tint-svg)"/>
+      <rect x="0" y="0" width="150" height="300" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".15"/>
+      <g fill="var(--ink-svg)" opacity=".55" font-family="Inter, sans-serif" font-size="11">
+        <text x="16" y="34">Inicio</text><text x="16" y="62">Herramientas</text>
+      </g>
+      <rect x="10" y="74" width="130" height="28" rx="6" fill="var(--accent)"/>
+      <text x="22" y="92" font-family="Inter, sans-serif" font-size="12" fill="var(--paper)" font-weight="600">Reservas y contratos</text>
+      <text x="16" y="130" font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)" opacity=".55">Calculadoras</text>
+      <text x="16" y="158" font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)" opacity=".55">Capacitaciones</text>
+      <text x="180" y="44" font-family="Fraunces, Georgia, serif" font-size="22" fill="var(--ink-svg)" font-weight="600">Reservas y contratos</text>
+      <text x="180" y="66" font-family="Inter, sans-serif" font-size="12" fill="var(--ink-svg)" opacity=".7">Completá los datos y el documento se arma solo.</text>
+      <g font-family="Inter, sans-serif">
+        <rect x="180" y="92" width="136" height="168" rx="12" fill="var(--fill-svg)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="210" cy="124" r="14" fill="var(--accent-soft)"/>
+        <rect x="204" y="118" width="12" height="14" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="196" y="170" font-size="14" font-weight="600" fill="var(--ink-svg)">Reserva</text>
+        <text x="196" y="190" font-size="11" fill="var(--ink-svg)" opacity=".7">De compra, cesión</text>
+        <text x="196" y="204" font-size="11" fill="var(--ink-svg)" opacity=".7">o alquiler.</text>
+        <rect x="332" y="92" width="136" height="168" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <circle cx="362" cy="124" r="14" fill="var(--accent-soft)"/>
+        <text x="348" y="170" font-size="14" font-weight="600" fill="var(--ink-svg)">Contrato de</text>
+        <text x="348" y="188" font-size="14" font-weight="600" fill="var(--ink-svg)">alquiler</text>
+        <text x="348" y="210" font-size="11" fill="var(--ink-svg)" opacity=".7">Toma los datos de la reserva.</text>
+        <rect x="484" y="92" width="136" height="168" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <circle cx="514" cy="124" r="14" fill="var(--accent-soft)"/>
+        <text x="500" y="170" font-size="14" font-weight="600" fill="var(--ink-svg)">Boleto de</text>
+        <text x="500" y="188" font-size="14" font-weight="600" fill="var(--ink-svg)">compraventa</text>
+        <text x="500" y="210" font-size="11" fill="var(--ink-svg)" opacity=".7">Toma los datos de la reserva.</text>
+      </g>
+      <text x="180" y="284" font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)" opacity=".6">Tocá una tarjeta para abrir el documento. Empezá siempre por la reserva.</text>
+    </svg>
+    <figcaption><b>Figura 1.</b> Las tres tarjetas. La reserva es el punto de partida: de ella salen los datos del contrato y del boleto.</figcaption>
+  </figure>
+</section>
+
+<section id="pantalla">
+  <p class="kicker">Paso 0</p>
+  <h2>Cómo es un documento</h2>
+  <p>Los tres documentos tienen la misma estructura:</p>
+  <ul>
+    <li><b>Barra superior</b>: volver al panel y los botones de acción.</li>
+    <li><b>Columna izquierda</b>: el formulario. Cada sección es un recuadro con un título, por ejemplo <i>Oferente</i> o <i>Montos</i>.</li>
+    <li><b>Hoja de la derecha</b>: el documento tal como va a salir impreso. Se actualiza mientras escribís.</li>
+  </ul>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 360" role="img" aria-labelledby="f2">
+      <title id="f2">Esquema de la pantalla de un documento</title>
+      <rect x="0" y="0" width="640" height="360" rx="12" fill="var(--tint-svg)"/>
+      <rect x="0" y="0" width="640" height="44" rx="12" fill="var(--fill-svg)"/>
+      <rect x="0" y="30" width="640" height="14" fill="var(--fill-svg)"/>
+      <text x="14" y="28" font-family="Inter, sans-serif" font-size="12" fill="var(--ink-svg)" opacity=".7">← Volver al panel</text>
+      <rect x="400" y="12" width="78" height="22" rx="11" fill="var(--accent)"/>
+      <text x="418" y="27" font-family="Inter, sans-serif" font-size="11" fill="var(--paper)" font-weight="600">Imprimir / PDF</text>
+      <rect x="486" y="12" width="82" height="22" rx="11" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <text x="497" y="27" font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)">Copiar texto</text>
+      <rect x="576" y="12" width="52" height="22" rx="11" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <text x="586" y="27" font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)">Nueva</text>
+      <rect x="14" y="58" width="190" height="290" rx="8" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+      <text x="26" y="80" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--ink-svg)">Operación</text>
+      <rect x="26" y="90" width="166" height="20" rx="4" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <rect x="26" y="118" width="166" height="20" rx="4" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <rect x="26" y="146" width="166" height="20" rx="4" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <rect x="26" y="172" width="166" height="20" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="26" y="206" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--ink-svg)">Montos</text>
+      <rect x="26" y="216" width="166" height="20" rx="4" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <rect x="26" y="244" width="166" height="20" rx="4" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+      <text x="26" y="290" font-family="Inter, sans-serif" font-size="10" fill="var(--ink-svg)" opacity=".6">Cada recuadro es una sección</text>
+      <rect x="220" y="58" width="406" height="290" rx="4" fill="#ffffff" stroke="#c9ccd0"/>
+      <rect x="220" y="58" width="406" height="290" rx="4" fill="#ffffff"/>
+      <text x="423" y="90" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#111">RESERVA DE COMPRA</text>
+      <line x1="252" y1="110" x2="594" y2="110" stroke="#bbb"/>
+      <line x1="252" y1="130" x2="594" y2="130" stroke="#ccc"/>
+      <line x1="252" y1="150" x2="594" y2="150" stroke="#ccc"/>
+      <line x1="252" y1="170" x2="520" y2="170" stroke="#ccc"/>
+      <line x1="252" y1="200" x2="594" y2="200" stroke="#ccc"/>
+      <line x1="252" y1="220" x2="560" y2="220" stroke="#ccc"/>
+      <line x1="252" y1="240" x2="594" y2="240" stroke="#ccc"/>
+      <line x1="252" y1="260" x2="580" y2="260" stroke="#ccc"/>
+      <text x="252" y="336" font-family="Inter, sans-serif" font-size="10" fill="#666">La hoja: lo que no completes queda con línea en blanco</text>
+    </svg>
+    <figcaption><b>Figura 2.</b> Esquema de la pantalla. A la izquierda, los datos. A la derecha, el documento. Los botones de arriba sirven para imprimir, copiar y empezar de cero.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <img src="manual-img/01-reserva-inicio.png" alt="Pantalla real de la reserva: barra superior, botones y primeras secciones del formulario">
+    <figcaption><b>Figura 3.</b> Captura real de la reserva al abrirla. Arriba, los botones; a la izquierda, el formulario; a la derecha, la hoja.</figcaption>
+  </figure>
+</section>
+
+<section id="reserva">
+  <p class="kicker">Documento 1</p>
+  <h2>La reserva</h2>
+  <p>Es el documento que firma el comprador o el inquilino al entregar la plata para reservar. Conviene hacerla primero, porque el contrato y el boleto toman sus datos.</p>
+
+  <h3>Paso a paso</h3>
+  <ol class="pasos">
+    <li><div><b>Elegí el tipo de reserva.</b> En <i>Operación</i>: compraventa (boleto más escritura, o escritura directa), cesión de derechos, cesión de derechos de fideicomiso o alquiler. El tipo cambia el texto del documento.</div></li>
+    <li><div><b>Completá la fecha y la ciudad</b> en el encabezado.</div></li>
+    <li><div><b>Cargá al oferente</b>, que es quien compra o alquila: nombre, DNI, email, domicilio, localidad, CP y provincia.</div></li>
+    <li><div><b>Si la plata la entrega otra persona "en comisión"</b>, marcá esa casilla y completá quién la entrega y su DNI.</div></li>
+    <li><div><b>Describí el inmueble</b>: ubicación (calle y número, o barrio, lote, UF o cocheras), localidad, partido y provincia. Si se entrega con algo (muebles, cocheras), ponelo en <i>Se entrega con</i>.</div></li>
+    <li><div><b>Cargá los montos.</b> Elegí la moneda, el precio total y la reserva que entrega hoy. Marcá cómo la entrega (efectivo, transferencia o cheque).</div></li>
+    <li><div><b>Si pide refuerzo</b>, marcá la casilla, poné el monto y el plazo en horas desde la aceptación. El documento calcula cuánto hay que pagar a la firma del boleto.</div></li>
+    <li><div><b>Definí cómo se paga el saldo</b> y, si hace falta, la forma de pago distinta, o la alternativa por bonos si se restringe el dólar.</div></li>
+    <li><div><b>Para una reserva de alquiler</b>, en lugar de los montos de venta completá la sección <i>Alquiler</i>: destino, moneda, alquiler mensual, plazo, fecha de inicio, ajuste, índice, depósito y honorarios.</div></li>
+    <li><div><b>Completá los plazos</b>: días para que acepte el dueño, hora de vencimiento y días para firmar el boleto o el contrato.</div></li>
+    <li><div><b>Cargá al vendedor</b> (o propietario). Si son varios, poné todos los nombres y DNI separados, por ejemplo <i>Juan Pérez y Ana Gómez</i>. Si el vendedor está casado, completá el cónyuge.</div></li>
+    <li><div><b>Revisá las observaciones</b>: podés agregar cláusulas particulares, como la del final de obra o la comisión al corredor si se queda con la reserva por incumplimiento. Si no aplica, dejalo vacío.</div></li>
+    <li><div><b>Completá los datos del martillero</b>: inmobiliaria, corredor, matrícula, oficina, horario de oficina y ejemplares que se firman.</div></li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 300" role="img" aria-labelledby="f3">
+      <title id="f3">Sección Montos con el cálculo de refuerzo</title>
+      <rect x="0" y="0" width="640" height="300" rx="12" fill="var(--tint-svg)"/>
+      <rect x="20" y="20" width="280" height="260" rx="10" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+      <text x="36" y="48" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="var(--ink-svg)">Montos</text>
+      <g font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)">
+        <text x="36" y="72" opacity=".7">Moneda</text>
+        <rect x="36" y="78" width="120" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="46" y="94">Dólares</text>
+        <text x="36" y="124" opacity=".7">Precio total</text>
+        <rect x="36" y="130" width="248" height="24" rx="5" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+        <text x="46" y="146">USD 120.000</text>
+        <text x="36" y="176" opacity=".7">Reserva que entrega hoy</text>
+        <rect x="36" y="182" width="248" height="24" rx="5" fill="none" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+        <text x="46" y="198">USD 5.000 · efectivo</text>
+        <rect x="36" y="216" width="14" height="14" rx="3" fill="var(--accent)"/>
+        <text x="58" y="227">Pide refuerzo al aceptarse</text>
+      </g>
+      <rect x="320" y="20" width="300" height="260" rx="10" fill="#ffffff" stroke="#c9ccd0"/>
+      <g font-family="Georgia, serif" font-size="12" fill="#111">
+        <text x="340" y="50" font-weight="bold">Pago a la firma del boleto</text>
+        <text x="340" y="80">Reserva entregada hoy:      USD 5.000</text>
+        <text x="340" y="100">Refuerzo a pagar en 48 h:   USD 3.000</text>
+        <line x1="340" y1="112" x2="600" y2="112" stroke="#999"/>
+        <text x="340" y="134" font-weight="bold">Total a pagar a la firma:  USD 8.000</text>
+        <text x="340" y="170" fill="#444" font-size="11">El texto se arma solo con estos datos.</text>
+        <text x="340" y="186" fill="#444" font-size="11">Si cambiás un monto en el panel,</text>
+        <text x="340" y="202" fill="#444" font-size="11">el documento se actualiza.</text>
+      </g>
+      <text x="320" y="296" font-family="Inter, sans-serif" font-size="10" fill="var(--ink-svg)" opacity=".6">Cifras de ejemplo.</text>
+    </svg>
+    <figcaption><b>Figura 4.</b> La sección <i>Montos</i> y el cálculo que aparece en la hoja. Los números son de ejemplo.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <img class="alto" src="manual-img/04-reserva-hoja.png" alt="Hoja de la reserva de compra ya completada con datos de ejemplo">
+    <figcaption><b>Figura 5.</b> La hoja de la reserva con datos de ejemplo. Lo que no se completó queda con línea en blanco.</figcaption>
+  </figure>
+
+  <div class="nota"><b>Consejo:</b> en el panel, las líneas que no completes quedan en blanco. Antes de imprimir, revisá que no falte ningún dato importante, como el precio o el plazo de escrituración.</div>
+</section>
+
+<section id="alquiler">
+  <p class="kicker">Documento 2</p>
+  <h2>Contrato de alquiler</h2>
+  <p>El contrato sale de la reserva de alquiler. Lo primero es traer esos datos y después completar lo que falta.</p>
+
+  <h3>Paso a paso</h3>
+  <ol class="pasos">
+    <li><div><b>Traé la reserva.</b> Tocá <span class="boton prim">Traer la reserva de este navegador</span>. Se cargan las partes, el inmueble y el alquiler. Si la reserva la hiciste en otra computadora, usá <span class="boton">Importar datos</span> (ver <a href="#datos">Guardar y pasar datos</a>).</div></li>
+    <li><div><b>Completá el lugar y la fecha de firma</b>, y la cantidad de ejemplares.</div></li>
+    <li><div><b>Locador (propietario)</b>: nombre o razón social, documento (DNI o CUIT), nacionalidad, estado civil, email y domicilio.</div></li>
+    <li><div><b>Locatario (inquilino)</b>: los mismos datos. Marcá si constituye domicilio en el inmueble alquilado.</div></li>
+    <li><div><b>Inmueble</b>: tipo (casa, departamento, unidad funcional, local, oficina u otro), ubicación, barrio o edificio, estado en que se entrega, si debe devolverlo pintado, y el inventario si existe.</div></li>
+    <li><div><b>Destino y actividad</b>: vivienda o comercial. Si es comercial, describí la actividad.</div></li>
+    <li><div><b>Plazo y alquiler</b>: meses, fecha de inicio, moneda, alquiler mensual inicial, ajuste (y el índice que corresponda), forma de pago, cuenta bancaria y qué se paga al firmar.</div></li>
+    <li><div><b>Depósito y garantía</b>: meses de depósito, días para devolverlo y el tipo de garantía (sin garantía, fiador con inmueble, fiador sin inmueble o seguro de caución). Según la garantía, completá los datos del fiador o de la póliza.</div></li>
+    <li><div><b>Datos del inmueble para el registro</b>: nomenclatura catastral, matrícula o partida, informe de dominio e inhibición (número y fecha).</div></li>
+    <li><div><b>Servicios y seguro</b>: quién paga cada servicio y quién contrata el seguro de incendio.</div></li>
+    <li><div><b>Incumplimientos y salida</b>: intereses y multas por mora, qué paga el inquilino si se va antes (10 % de lo que falta, o un mes y medio el primer año y un mes después) y los días de aviso.</div></li>
+    <li><div><b>Mascotas, cierre y cláusulas</b>: permitidas o prohibidas, tribunales, corredor que intervino y cláusulas particulares, una por párrafo.</div></li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 220" role="img" aria-labelledby="f4">
+      <title id="f4">Flujo para traer la reserva al contrato</title>
+      <rect x="0" y="0" width="640" height="220" rx="12" fill="var(--tint-svg)"/>
+      <g font-family="Inter, sans-serif" font-size="13" fill="var(--ink-svg)">
+        <rect x="20" y="40" width="170" height="140" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <text x="105" y="72" text-anchor="middle" font-weight="600">Reserva</text>
+        <text x="105" y="96" text-anchor="middle" font-size="11" opacity=".7">Datos completos en</text>
+        <text x="105" y="112" text-anchor="middle" font-size="11" opacity=".7">este navegador</text>
+        <rect x="45" y="136" width="120" height="26" rx="13" fill="var(--accent)"/>
+        <text x="105" y="153" text-anchor="middle" font-size="11" fill="var(--paper)" font-weight="600">Exportar datos</text>
+
+        <path d="M200 110 H 232" stroke="var(--accent)" stroke-width="2" fill="none"/>
+        <path d="M228 104 L238 110 L228 116" fill="var(--accent)"/>
+
+        <rect x="244" y="40" width="170" height="140" rx="12" fill="var(--fill-svg)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="329" y="72" text-anchor="middle" font-weight="600">Contrato de alquiler</text>
+        <text x="329" y="96" text-anchor="middle" font-size="11" opacity=".7">Se completan las partes,</text>
+        <text x="329" y="112" text-anchor="middle" font-size="11" opacity=".7">el inmueble y el plazo</text>
+        <rect x="269" y="136" width="120" height="26" rx="13" fill="var(--accent)"/>
+        <text x="329" y="153" text-anchor="middle" font-size="11" fill="var(--paper)" font-weight="600">Traer la reserva</text>
+
+        <path d="M424 110 H 456" stroke="var(--accent)" stroke-width="2" fill="none"/>
+        <path d="M452 104 L462 110 L452 116" fill="var(--accent)"/>
+
+        <rect x="468" y="40" width="152" height="140" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <text x="544" y="72" text-anchor="middle" font-weight="600">Boleto</text>
+        <text x="544" y="96" text-anchor="middle" font-size="11" opacity=".7">Mismo paso: traer la</text>
+        <text x="544" y="112" text-anchor="middle" font-size="11" opacity=".7">reserva de compra</text>
+        <rect x="487" y="136" width="114" height="26" rx="13" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".3"/>
+        <text x="544" y="153" text-anchor="middle" font-size="11">Traer la reserva</text>
+      </g>
+      <text x="320" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="var(--ink-svg)" opacity=".7">Los datos pasan solos: no hace falta volver a escribirlos.</text>
+    </svg>
+    <figcaption><b>Figura 6.</b> La reserva alimenta al contrato y al boleto. Sin reserva en este navegador, usá <i>Importar datos</i>.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <img class="alto" src="manual-img/05-contrato-traer-reserva.png" alt="Formulario del contrato de alquiler después de traer la reserva">
+    <figcaption><b>Figura 7.</b> Después de tocar <i>Traer la reserva</i>, el formulario muestra "Listo: se cargaron los datos de la reserva" y se completan las partes, el inmueble y el plazo. Ojo: el aviso en rojo aparece si la reserva que se trae es de compra, no de alquiler.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <img class="alto" src="manual-img/06-contrato-hoja.png" alt="Hoja del contrato de alquiler con los datos cargados">
+    <figcaption><b>Figura 8.</b> La hoja del contrato con los datos de la reserva.</figcaption>
+  </figure>
+
+  <div class="aviso"><b>Importante:</b> hacé revisar el contrato por un abogado la primera vez que lo uses. Si después cambiás un dato del panel, los retoques que hiciste directamente sobre el texto se pierden.</div>
+</section>
+
+<section id="boleto">
+  <p class="kicker">Documento 3</p>
+  <h2>Boleto de compraventa</h2>
+  <p>El boleto toma los datos de la reserva de compra. Tiene dos partes que conviene separar al completarlo: <b>las personas</b> y <b>el inmueble con su título</b>.</p>
+
+  <h3>Paso a paso</h3>
+  <ol class="pasos">
+    <li><div><b>Traé la reserva de compra</b> con <span class="boton prim">Traer la reserva de este navegador</span>.</div></li>
+    <li><div><b>Lugar y fecha de firma</b>, y los ejemplares.</div></li>
+    <li><div><b>Vendedor</b>: nombre, documento (DNI, CUIT o CUIL), fecha de nacimiento, nacionalidad, estado civil, domicilio, localidad, CP, provincia y email. Si está casado, indicá si son primeras, segundas o terceras nupcias, y completá el cónyuge (asentimiento, art. 470).</div></li>
+    <li><div><b>Comprador</b>: los mismos datos.</div></li>
+    <li><div><b>Inmueble</b>: ubicación, localidad, partido y provincia. Si hace falta, medidas y superficies.</div></li>
+    <li><div><b>Nomenclatura catastral</b>: circunscripción, sección, manzana, parcela, unidad funcional, partida y matrícula. Estos datos salen de la escritura del vendedor o del informe de dominio.</div></li>
+    <li><div><b>Título</b>: número de escritura, fecha, escribano y registro.</div></li>
+    <li><div><b>Precio y pago</b>: moneda y precio total. La reserva ya entregada se descuenta de lo que se paga a la firma. Definí cómo se paga el saldo.</div></li>
+    <li><div><b>Escritura y posesión</b>: fecha límite o días para escriturar, quién designa al escribano, datos del escribano y cuándo se entrega la posesión.</div></li>
+    <li><div><b>Incumplimiento</b>: multa diaria por demora, si la hay.</div></li>
+    <li><div><b>Cierre</b>: tribunales, honorarios del corredor (% + IVA) y cláusulas particulares.</div></li>
+  </ol>
+
+  <figure class="fig">
+    <img class="alto" src="manual-img/07-boleto-formulario.png" alt="Formulario del boleto de compraventa al abrirlo">
+    <figcaption><b>Figura 9.</b> Formulario del boleto al abrirlo. Traé la reserva de compra con el botón de arriba antes de completar el resto.</figcaption>
+  </figure>
+
+  <div class="aviso"><b>Importante:</b> hacé revisar el boleto por el escribano antes de firmar. Los datos del título deben coincidir con la escritura o el informe de dominio.</div>
+</section>
+
+<section id="texto">
+  <p class="kicker">Herramientas</p>
+  <h2>Retocar, imprimir y copiar</h2>
+
+  <h3>Retocar el texto</h3>
+  <p>Podés cambiar cualquier frase haciendo clic sobre el documento, antes de imprimir. </p>
+  <div class="aviso"><b>Cuidado:</b> si después cambiás un dato en el panel, el texto se vuelve a armar y <b>se pierden los retoques</b>. Hacé los cambios de dato primero y el texto al final.</div>
+
+  <h3>Imprimir o guardar como PDF</h3>
+  <p>Tocá <span class="boton prim">Imprimir / PDF</span>. En el cuadro de impresión, elegí tu impresora, o <b>Guardar como PDF</b> si querés el archivo. Los márgenes y el número de página ya vienen listos.</p>
+
+  <h3>Copiar a Word o Google Docs</h3>
+  <p>Tocá <span class="boton">Copiar texto</span>. El documento se copia con su formato y lo podés pegar en Word o en Google Docs si necesitás editarlo allá.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="f5">
+      <title id="f5">Tres caminos para salir del documento</title>
+      <rect x="0" y="0" width="640" height="170" rx="12" fill="var(--tint-svg)"/>
+      <g font-family="Inter, sans-serif" font-size="13" fill="var(--ink-svg)" text-anchor="middle">
+        <rect x="24" y="30" width="180" height="110" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <rect x="60" y="54" width="108" height="30" rx="15" fill="var(--accent)"/>
+        <text x="114" y="74" fill="var(--paper)" font-size="11" font-weight="600">Imprimir / PDF</text>
+        <text x="114" y="112" font-size="12" font-weight="600">Papel o archivo PDF</text>
+
+        <rect x="230" y="30" width="180" height="110" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <rect x="266" y="54" width="108" height="30" rx="15" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".4"/>
+        <text x="320" y="74" font-size="11">Copiar texto</text>
+        <text x="320" y="112" font-size="12" font-weight="600">Pegar en Word</text>
+
+        <rect x="436" y="30" width="180" height="110" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <rect x="472" y="54" width="108" height="30" rx="15" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".4"/>
+        <text x="526" y="74" font-size="11">Exportar datos</text>
+        <text x="526" y="112" font-size="12" font-weight="600">Archivo para otra compu</text>
+      </g>
+    </svg>
+    <figcaption><b>Figura 10.</b> Tres salidas del documento: imprimirlo, pegarlo en un editor o guardar los datos para seguir en otra computadora.</figcaption>
+  </figure>
+</section>
+
+<section id="datos">
+  <p class="kicker">Herramientas</p>
+  <h2>Guardar y pasar datos</h2>
+  <p>Los datos se guardan en el navegador. Si cerrás la pestaña, siguen ahí. Hay tres botones para moverlos:</p>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Botón</th><th>Qué hace</th><th>Cuándo usarlo</th></tr></thead>
+    <tbody>
+      <tr><td><span class="boton">Exportar datos</span></td><td>Descarga un archivo con todo lo cargado en el documento.</td><td>Para llevar la operación a otra computadora, o guardarla de respaldo.</td></tr>
+      <tr><td><span class="boton">Importar datos</span></td><td>Carga un archivo exportado antes.</td><td>En el contrato o el boleto, para traer una reserva hecha en otro lado.</td></tr>
+      <tr><td><span class="boton">Nueva reserva</span></td><td>Vacía el documento para empezar otra operación.</td><td>Solo cuando ya guardaste lo que necesitás: borra lo cargado.</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="f6">
+      <title id="f6">Pasar la operación de una computadora a otra</title>
+      <rect x="0" y="0" width="640" height="230" rx="12" fill="var(--tint-svg)"/>
+      <g font-family="Inter, sans-serif" font-size="13" fill="var(--ink-svg)" text-anchor="middle">
+        <rect x="16" y="28" width="200" height="174" rx="12" fill="var(--fill-svg)" stroke="var(--ink-svg)" stroke-opacity=".2"/>
+        <text x="116" y="56" font-weight="600">Computadora A</text>
+        <text x="116" y="76" font-size="11" opacity=".7">Se hizo la reserva</text>
+        <rect x="46" y="98" width="140" height="28" rx="14" fill="var(--accent)"/>
+        <text x="116" y="116" font-size="11" fill="var(--paper)" font-weight="600">Exportar datos</text>
+        <text x="116" y="160" font-size="11" opacity=".7">Se descarga un archivo</text>
+        <text x="116" y="176" font-size="11" opacity=".7">con los datos de la operación</text>
+
+        <path d="M226 115 H 414" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+        <text x="320" y="106" font-size="11" opacity=".7">el archivo</text>
+
+        <rect x="424" y="28" width="200" height="174" rx="12" fill="var(--fill-svg)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="524" y="56" font-weight="600">Computadora B</text>
+        <text x="524" y="76" font-size="11" opacity=".7">Se va a armar el contrato</text>
+        <rect x="454" y="98" width="140" height="28" rx="14" fill="var(--fill-svg)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="524" y="116" font-size="11">Importar datos</text>
+        <text x="524" y="160" font-size="11" opacity=".7">Elegís el archivo y listo:</text>
+        <text x="524" y="176" font-size="11" opacity=".7">los datos se cargan solos</text>
+      </g>
+    </svg>
+    <figcaption><b>Figura 11.</b> Para pasar una operación: exportá en la computadora donde se hizo y, en la otra, importá el archivo.</figcaption>
+  </figure>
+
+  <div class="nota"><b>Recordá:</b> <i>Nueva reserva</i> borra lo que está cargado en ese documento. Antes, exportá el archivo si lo vas a necesitar.</div>
+  <div class="aviso"><b>Datos personales:</b> el archivo exportado tiene DNI, domicilios y datos bancarios. Guardalo en un lugar seguro y no lo mandes por canales que no controlás.</div>
+</section>
+
+<section id="problemas">
+  <p class="kicker">Ayuda</p>
+  <h2>Problemas frecuentes</h2>
+  <details>
+    <summary>"Traer la reserva" no trae nada</summary>
+    <p>Esa función usa la última reserva guardada en esa computadora. Si la hiciste en otra, exportala allá y usá <i>Importar datos</i> acá.</p>
+  </details>
+  <details>
+    <summary>Los datos que cargué desaparecieron</summary>
+    <p>Pueden haberse borrado si usaste <i>Nueva reserva</i>, si limpiaste los datos del navegador, o si abriste el documento en otra computadora o en una ventana de incógnito. Probá en la computadora donde trabajaste antes.</p>
+  </details>
+  <details>
+    <summary>Cambié un dato y se borró lo que había escrito a mano</summary>
+    <p>Es lo esperado: al cambiar un dato del panel, el texto se vuelve a armar. Para evitarlo, cargá primero todos los datos y retocá el texto al final.</p>
+  </details>
+  <details>
+    <summary>El logo no aparece</summary>
+    <p>Subilo en el panel del documento, en los datos del martillero. Conviene un JPG o PNG liviano y con fondo claro.</p>
+  </details>
+  <details>
+    <summary>Quiero varios vendedores</summary>
+    <p>Poné todos los nombres y DNI en los campos del vendedor, separados por "y". Por ejemplo: <i>Juan Pérez y Ana Gómez</i>.</p>
+  </details>
+  <details>
+    <summary>¿Quién responde por el contenido?</summary>
+    <p>Los modelos son una herramienta de trabajo. La responsabilidad sobre el texto final es de quien lo firma, y por eso conviene la revisión de un abogado o de un escribano, según corresponda.</p>
+  </details>
+</section>
+
+<footer>
+  <p><a href="../panel.html#modelos">← Volver a Reservas y contratos</a></p>
+  <p>Manual de Reservas y contratos · Espacio Colegiados de Nuevas Ideas. Si detectás un error en un documento, avisá a tus representantes desde Consultas y denuncias.</p>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
