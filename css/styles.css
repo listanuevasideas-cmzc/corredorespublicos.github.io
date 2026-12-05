@@ -330,7 +330,14 @@ textarea.input { min-height: 130px; resize: vertical; }
 .list .t { font-weight: 600; margin-bottom: 2px; }
 .list .s { color: var(--muted); font-size: .88rem; }
 
-.event { display: flex; gap: 16px; align-items: center; }
+.event { display: flex; gap: 16px; align-items: center; position: relative; }
+/* Toda la fila abre el detalle del curso; el botón queda por encima */
+.ev-link { color: inherit; }
+.ev-link::after { content: ""; position: absolute; inset: 0; }
+.event:hover { background: var(--paper); }
+.event:hover .ev-link { color: var(--accent); }
+.ev-ver { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.event > .btn { position: relative; z-index: 1; }
 .date-chip { width: 54px; flex: none; text-align: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .date-chip b { display: block; font-family: var(--serif); font-size: 1.4rem; line-height: 1.5; }
 .date-chip span { display: block; background: var(--ink); color: #fff; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; padding: 2px 0; }
