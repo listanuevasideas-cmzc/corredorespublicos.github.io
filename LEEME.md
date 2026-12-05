@@ -21,7 +21,7 @@ El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se 
 
 - **Base de datos y usuarios:** Supabase, proyecto `nuevas-ideas-colegiados` en la organización **listanuevasideas** (región São Paulo, plan gratuito).
   Panel: https://supabase.com/dashboard/project/ogacrfypfaeqfzwcbbyb
-- **Hosting:** GitHub Pages, cuenta `listanuevasideas-cmzc`, repo `listanuevasideas-cmzc.github.io` → https://listanuevasideas-cmzc.github.io/
+- **Hosting:** GitHub Pages, cuenta `listanuevasideas-cmzc`, repo `listanuevasideas-cmzc.github.io` → https://colegioactivo.com.ar/
   Cada `git push` a `main` actualiza el sitio en 1–2 minutos.
 - Si en `js/config.js` se borran las claves de Supabase, el sitio vuelve a "modo demostración" (todo local).
 

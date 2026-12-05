@@ -4,7 +4,7 @@ import html, json, pathlib, re, urllib.request
 from datetime import datetime, timedelta, timezone
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-SITIO = "https://listanuevasideas-cmzc.github.io/"
+SITIO = "https://colegioactivo.com.ar/"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
