@@ -187,8 +187,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const cuando = `${u.fecha(ev.fecha, { weekday: "long", day: "numeric", month: "long" })} a las ${u.hora(ev.fecha)} h`;
     const saludo = `Hola ${x.pila}`.trim() + ".";
     const texto = recordatorio
-      ? `${saludo} Te recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nDatos del curso:\n${linkCurso(ev)}`
-      : `${saludo} Te invitamos a la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nInscribite acá:\n${linkCurso(ev)}`;
+      ? `${saludo}\n\nTe recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nDatos del curso: ${linkCurso(ev)}`
+      : `${saludo}\n\nTe invitamos a la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nInscribite acá: ${linkCurso(ev)}`;
     return `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(x.telefono)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${recordatorio ? "Enviar recordatorio" : "Invitar por WhatsApp"}</a>`;
   };
   const datosInscripto = (i) => {
