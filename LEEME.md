@@ -1,6 +1,6 @@
 # Colegio Activo (antes “Nuevas Ideas · Espacio Colegiados”)
 
-Desde el 06/12/2026 la marca es **corredorespublicos** (lema “Un espacio entre colegas”; antes “Colegio Activo”). La dirección sigue siendo colegioactivo.com.ar hasta que se registre corredorespublicos.com.ar. El sitio es de un grupo de martilleros. El vínculo con la lista Nuevas Ideas es sólo sutil (“nuevas ideas” en la portada y el pie): no nombrarla de forma directa ni publicar fotos de sus integrantes. Dominio: colegioactivo.com.ar (DNS en DonWeb).
+Desde el 06/12/2026 la marca es **corredorespublicos** (lema “Un espacio entre colegas”; antes “Colegio Activo”). La dirección es corredorespublicos.com.ar desde el 05/12/2026. El sitio es de un grupo de martilleros. El vínculo con la lista Nuevas Ideas es sólo sutil (“nuevas ideas” en la portada y el pie): no nombrarla de forma directa ni publicar fotos de sus integrantes. Dominio: corredorespublicos.com.ar (DNS en DonWeb). colegioactivo.com.ar ya no apunta al sitio.
 
 Sitio nuevo para los colegiados de la jurisdicción Zárate–Campana. Parte pública y área privada con registro.
 El sitio viejo (Mobirise, de la campaña) sigue en la carpeta de arriba y no se tocó.
