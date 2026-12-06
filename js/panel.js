@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cargarContenido = async () => {
     const [evs, mias] = await Promise.all([NI.eventos(), NI.misInscripciones()]);
     events = evs; inscripto = new Set(mias);
-    const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div style="flex:1;min-width:0"><div class="t"><a class="ev-link" href="#curso-${e.id}">${u.esc(e.titulo)}</a></div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)} · <span class="ev-ver">Ver detalles</span></div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
+    const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div class="ev-cuerpo"><div class="t"><a class="ev-link" href="#curso-${e.id}">${u.esc(e.titulo)}</a></div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)} · <span class="ev-ver">Ver detalles</span></div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
     $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
 
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", `<a class="btn sm${inscripto.has(e.id) ? " ghost" : ""}" href="#curso-${e.id}">${inscripto.has(e.id) ? "Inscripto ✓" : "Inscribirme"}</a></li>`)).join("") || empty("No hay capacitaciones programadas.");

@@ -480,3 +480,26 @@ details.mas > .form { margin-top: 14px; }
 .brand-header .logo-top, .site-header.scrolled .logo-top { display: block; width: auto; height: 62px; opacity: 1; }
 .site-header.scrolled .logo-top { height: 46px; }
 @media (max-width: 900px) { .brand-header .logo-top, .site-header.scrolled .logo-top { display: block; height: 42px; } }
+
+/* ---------- Celular ---------- */
+.ev-cuerpo { flex: 1; min-width: 0; }
+.topbar-logo { display: block; width: auto; height: 34px; }
+.auth > *, .app > * { min-width: 0; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .auth { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  /* Curso: fecha y datos arriba; costo y botón en una línea propia */
+  .event { flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
+  .list li.event { padding: 16px; }
+  .ev-cuerpo { flex: 1 1 calc(100% - 70px); }
+  .event > .tag { margin-left: 68px; align-self: center; }
+  .event > .btn { margin-left: auto; }
+}
+@media (max-width: 360px) {
+  .topbar { padding: 0 10px; }
+  .topbar-logo { height: 28px; }
+  .topbar .top-logout span { display: none; }
+  .auth-main { padding-left: 14px; padding-right: 14px; }
+}
