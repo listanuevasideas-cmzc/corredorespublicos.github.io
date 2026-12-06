@@ -125,7 +125,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       campos: [
         { k: "titulo", label: "Título", req: true },
         { k: "fecha", label: "Fecha y hora", tipo: "datetime-local", req: true, leer: toLocalInput, escribir: (v) => v ? new Date(v).toISOString() : v },
-        { k: "meet", label: "Link de Google Meet", tipo: "url", req: true, valida: esMeet, hint: "Los cursos son virtuales. Pegá el link de la reunión (https://meet.google.com/abc-defg-hij). Lo ven sólo los inscriptos." },
+        { k: "meet", label: "Link de Google Meet", tipo: "url", req: true, valida: esMeet, hint: "Los cursos son virtuales. Pegá el link de la reunión (https://meet.google.com/abc-defg-hij). Lo ven sólo los inscriptos en ese curso (y vos)." },
         { k: "costo", label: "Costo", def: "Sin costo" },
         { k: "encabezado", label: "Encabezado", tipo: "area", rows: 5, hint: "Texto de presentación del curso. Se ve en el formulario de inscripción y en el email." },
         { k: "imagen", label: "Imagen del curso", tipo: "imagen" }
@@ -177,6 +177,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const { data } = await A.todas(nombre, T.orden, T.asc);
     filas = data;
     if (nombre === "eventos") {
+      const meets = await A.meets();
+      filas.forEach(f => { f.meet = meets[f.id] || ""; });
       inscripciones = (await A.inscripciones()).data;
       await buscarVistas(filas.filter(f => new Date(f.fecha) > new Date()));
     }
@@ -200,8 +202,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const cuando = `${u.fecha(ev.fecha, { weekday: "long", day: "numeric", month: "long" })} a las ${u.hora(ev.fecha)} h`;
     const saludo = `Hola ${x.pila}`.trim() + ".";
     const texto = recordatorio
-      ? `${saludo}\n\nTe recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando}(virtual, por Google Meet).${ev.meet ? `\n\nLink de acceso: ${ev.meet}` : `\n\nDatos del curso: ${linkCurso(ev)}`}`
-      : `${saludo}\n\nTe invitamos a la capacitación *${ev.titulo}*, el ${cuando}(virtual, por Google Meet).\n\nInscribite acá: ${linkCurso(ev)}`;
+      ? `${saludo}\n\nTe recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando} (virtual, por Google Meet).${ev.meet ? `\n\nLink de acceso: ${ev.meet}` : `\n\nDatos del curso: ${linkCurso(ev)}`}`
+      : `${saludo}\n\nTe invitamos a la capacitación *${ev.titulo}*, el ${cuando} (virtual, por Google Meet).\n\nInscribite acá: ${linkCurso(ev)}`;
     return `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(x.telefono)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${recordatorio ? "Enviar recordatorio" : "Invitar por WhatsApp"}</a>`;
   };
   const datosInscripto = (i) => {
@@ -405,7 +407,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       const fila = acc === "editar" ? filas.find(f => String(f.id) === id) : null;
       return abrirForm(fila ? "Editar" : T.nuevo, T.campos, fila, async (datos) => {
         if (tab === "eventos") datos.modalidad = "Virtual";
-        const { error } = await A.guardar(tab, datos);
+        const { error } = await (tab === "eventos" ? A.guardarCurso(datos) : A.guardar(tab, datos));
         if (error) return "No se pudo guardar: " + error.message;
         toast("Guardado."); await mostrar(); refrescar();
       });

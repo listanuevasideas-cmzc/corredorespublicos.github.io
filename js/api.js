@@ -61,6 +61,7 @@
     },
     async eventos() { return DEMO.eventos; },
     async misInscripciones() { return ls.get("ni_demo_insc", []); },
+    async meetsMios() { return {}; },
     async inscribirse(f) { ls.set("ni_demo_insc", [...ls.get("ni_demo_insc", []), f.evento_id]); return { error: null }; },
     async cancelarInscripcion(id) { ls.set("ni_demo_insc", ls.get("ni_demo_insc", []).filter(x => x !== id)); return { error: null }; },
     async agenda() { return { data: [], error: null }; },
@@ -117,6 +118,11 @@
       const { data } = await sb.from("inscripciones").select("evento_id").eq("user_id", s.session.user.id);
       return (data || []).map(x => x.evento_id);
     },
+    // Links de Meet: la base sólo devuelve los de los cursos en los que estoy inscripto (el administrador ve todos)
+    async meetsMios() {
+      const { data } = await sb.from("eventos_meet").select("evento_id, meet");
+      return Object.fromEntries((data || []).map(x => [x.evento_id, x.meet]));
+    },
     async inscribirse(fila) { return sb.from("inscripciones").insert(fila); },
     async cancelarInscripcion(eventoId) {
       const { data: s } = await sb.auth.getSession();
@@ -137,6 +143,15 @@
         return confirmar(id ? sb.from(tabla).update(resto).eq("id", id) : sb.from(tabla).insert(resto));
       },
       async borrar(tabla, id) { return confirmar(sb.from(tabla).delete().eq("id", id)); },
+      async meets() { const { data } = await sb.from("eventos_meet").select("evento_id, meet"); return Object.fromEntries((data || []).map(x => [x.evento_id, x.meet])); },
+      // Guarda el curso y su link de Meet (que vive en otra tabla protegida)
+      async guardarCurso(fila) {
+        const { id, meet, ...resto } = fila;
+        let eventoId = id;
+        if (id) { const r = await confirmar(sb.from("eventos").update(resto).eq("id", id)); if (r.error) return r; }
+        else { const { data, error } = await sb.from("eventos").insert(resto).select("id").single(); if (error) return { error }; eventoId = data.id; }
+        return sb.from("eventos_meet").upsert({ evento_id: eventoId, meet });
+      },
       async inscripciones() { const { data, error } = await sb.from("inscripciones").select("*").order("creado"); return { data: data || [], error }; },
       async subirImagen(blob) {
         const nombre = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;

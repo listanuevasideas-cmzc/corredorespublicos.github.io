@@ -246,6 +246,7 @@ grant execute on function public.agenda() to authenticated;
 -- Vista previa al compartir (migración cursos_publicos_vista_previa): public.cursos_publicos(), ejecutable sin sesión,
 --   devuelve id, título, fecha, modalidad e imagen. La usa scripts/vistas_cursos.py desde GitHub Actions.
 
--- Cursos virtuales (migración cursos_virtuales_meet): eventos.meet guarda el link de Google Meet
---   (https://meet.google.com/...); modalidad queda siempre "Virtual". Lo ven los colegiados aprobados en la
---   vista del curso sólo si están inscriptos; public.cursos_publicos() no lo devuelve.
+-- Cursos virtuales (migraciones cursos_virtuales_meet y meet_solo_inscriptos): modalidad queda siempre "Virtual".
+--   El link de Google Meet vive en public.eventos_meet (evento_id, meet), NO en eventos. La política de lectura deja
+--   verlo sólo al administrador y a quien está inscripto en ese curso (privado.esta_inscripto); sólo el administrador
+--   lo crea, edita o borra. Quien se desinscribe deja de verlo.

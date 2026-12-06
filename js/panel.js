@@ -139,7 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   /* ---------- Capacitaciones e inscripción ---------- */
-  let inscripto = new Set();
+  let inscripto = new Set(), meets = {};
   const cuandoEv = (e) => `${u.fecha(e.fecha, { weekday: "long", day: "numeric", month: "long" })} · ${u.hora(e.fecha)} h`;
   const imgEv = (e) => u.url(e.imagen) ? `<img class="curso-img" src="${u.esc(u.url(e.imagen))}" alt="">` : "";
 
@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const e = events.find(x => String(x.id) === m[1]), caja = $("#cursoBody");
     if (!e) { caja.innerHTML = '<div class="panel empty">Esta capacitación ya no está disponible. <a href="#capacitaciones">Ver las próximas</a></div>'; return; }
     const ya = inscripto.has(e.id);
-    const meet = /^https:\/\/meet\.google\.com\//i.test(e.meet || "") ? u.url(e.meet) : "";
+    const meet = ya && /^https:\/\/meet\.google\.com\//i.test(meets[e.id] || "") ? u.url(meets[e.id]) : "";
     caja.innerHTML = `<article class="panel curso">${imgEv(e)}<div class="curso-cuerpo">
       <h1>${u.esc(e.titulo)}</h1>
       <p class="curso-datos">${[cuandoEv(e), "Virtual · Google Meet", e.costo].filter(Boolean).map(u.esc).join(" · ")}</p>
@@ -188,8 +188,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Carga (y recarga después de cambios en Administración)
   const cargarContenido = async () => {
-    const [evs, mias] = await Promise.all([NI.eventos(), NI.misInscripciones()]);
-    events = evs; inscripto = new Set(mias);
+    const [evs, mias, links] = await Promise.all([NI.eventos(), NI.misInscripciones(), NI.meetsMios()]);
+    events = evs; inscripto = new Set(mias); meets = links;
     const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div class="ev-cuerpo"><div class="t"><a class="ev-link" href="#curso-${e.id}">${u.esc(e.titulo)}</a></div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · Virtual · <span class="ev-ver">Ver detalles</span></div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
     $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
 
