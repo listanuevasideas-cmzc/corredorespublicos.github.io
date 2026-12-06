@@ -11,9 +11,9 @@
   /* ---------- Contenido de ejemplo (se reemplaza por la base) ---------- */
   const DEMO = {
     eventos: [
-      { id: 1, fecha: "2026-12-12T18:30", titulo: "Contratos de locación: cambios recientes", modalidad: "Virtual", costo: "Sin costo" },
+      { id: 1, fecha: "2026-12-12T18:30", titulo: "Contratos de locación: cambios recientes", modalidad: "Virtual", meet: "https://meet.google.com/abc-defg-hij", costo: "Sin costo" },
       { id: 2, fecha: "2026-12-19T18:30", titulo: "Herramientas digitales para la inmobiliaria", modalidad: "Virtual", costo: "Sin costo" },
-      { id: 3, fecha: "2027-02-06T10:00", titulo: "Tasación: criterios y casos prácticos", modalidad: "Presencial · Zárate", costo: "Sin costo" }
+      { id: 3, fecha: "2027-02-06T10:00", titulo: "Tasación: criterios y casos prácticos", modalidad: "Virtual", meet: "https://meet.google.com/klm-nopq-rst", costo: "Sin costo" }
     ]
   };
 

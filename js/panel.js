@@ -148,13 +148,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const e = events.find(x => String(x.id) === m[1]), caja = $("#cursoBody");
     if (!e) { caja.innerHTML = '<div class="panel empty">Esta capacitación ya no está disponible. <a href="#capacitaciones">Ver las próximas</a></div>'; return; }
     const ya = inscripto.has(e.id);
+    const meet = /^https:\/\/meet\.google\.com\//i.test(e.meet || "") ? u.url(e.meet) : "";
     caja.innerHTML = `<article class="panel curso">${imgEv(e)}<div class="curso-cuerpo">
       <h1>${u.esc(e.titulo)}</h1>
-      <p class="curso-datos">${[cuandoEv(e), e.modalidad, e.costo].filter(Boolean).map(u.esc).join(" · ")}</p>
+      <p class="curso-datos">${[cuandoEv(e), "Virtual · Google Meet", e.costo].filter(Boolean).map(u.esc).join(" · ")}</p>
       ${e.encabezado ? `<p class="curso-texto">${u.esc(e.encabezado)}</p>` : ""}
       <div class="alert" id="cursoAlert" role="status"></div>
-      ${ya ? `<p><span class="tag ok">Ya estás inscripto/a</span></p><button type="button" class="btn sm ghost danger" id="cursoCancelar">Cancelar mi inscripción</button>`
+      ${ya ? `<p><span class="tag ok">Ya estás inscripto/a</span></p>
+        ${meet ? `<p><a class="btn" href="${u.esc(meet)}" target="_blank" rel="noopener">Entrar a la clase por Google Meet</a></p><p class="muted">Se abre en una pestaña nueva. Entrá unos minutos antes del horario.</p>` : `<p class="muted">El link de Google Meet va a aparecer acá antes de la clase.</p>`}
+        <button type="button" class="btn sm ghost danger" id="cursoCancelar">Cancelar mi inscripción</button>`
         : `<form id="cursoForm" class="curso-form">
+        <p class="muted ancho">La clase es virtual: al inscribirte vas a ver acá el link de acceso a Google Meet.</p>
         <div class="field"><label>Nombre y apellido</label><input class="input" value="${u.esc(nombre)}" readonly></div>
         <div class="field"><label>Matrícula</label><input class="input" value="${u.esc(p.matricula || "")}" readonly></div>
         <div class="field"><label>Email</label><input class="input" value="${u.esc(user.email)}" readonly></div>
@@ -186,7 +190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cargarContenido = async () => {
     const [evs, mias] = await Promise.all([NI.eventos(), NI.misInscripciones()]);
     events = evs; inscripto = new Set(mias);
-    const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div class="ev-cuerpo"><div class="t"><a class="ev-link" href="#curso-${e.id}">${u.esc(e.titulo)}</a></div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad)} · <span class="ev-ver">Ver detalles</span></div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
+    const evHtml = (e) => `<li class="event">${dateChip(e.fecha)}<div class="ev-cuerpo"><div class="t"><a class="ev-link" href="#curso-${e.id}">${u.esc(e.titulo)}</a></div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short" })} · ${u.hora(e.fecha)} h · Virtual · <span class="ev-ver">Ver detalles</span></div></div><span class="tag ok">${u.esc(e.costo)}</span></li>`;
     $("#homeEvents").innerHTML = events.slice(0, 3).map(evHtml).join("") || empty("No hay capacitaciones programadas.");
 
     $("#eventList").innerHTML = events.map(e => evHtml(e).replace("</li>", `<a class="btn sm${inscripto.has(e.id) ? " ghost" : ""}" href="#curso-${e.id}">${inscripto.has(e.id) ? "Inscripto ✓" : "Inscribirme"}</a></li>`)).join("") || empty("No hay capacitaciones programadas.");

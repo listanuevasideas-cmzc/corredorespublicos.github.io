@@ -22,6 +22,18 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   const mailto = (to, asunto, cuerpo) => `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
   const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
   const hoy = () => new Date().toISOString().slice(0, 10);
+  // Link de una reunión de Google Meet
+  const MEET = /^https:\/\/meet\.google\.com\/[a-z0-9\/_-]+(\?\S*)?$/i;
+  const esMeet = (v) => MEET.test(v) ? "" : "El link de Meet tiene que ser como https://meet.google.com/abc-defg-hij";
+  // Descarga una planilla CSV (se abre en Excel o Google Sheets)
+  function bajarCSV(nombre, filasCsv) {
+    // Un valor que empieza con = + - @ podría ejecutarse como fórmula en la planilla: se neutraliza
+    const celda = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + filasCsv.map(f => f.map(celda).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = nombre; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
 
   async function contadores() {
     const [p, m] = await Promise.all([A.perfiles(), A.todas("mensajes", "creado")]);
@@ -75,6 +87,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         let v = f.tipo === "check" ? el.checked : el.value.trim();
         if (f.req && !v) return f.label + " es obligatorio.";
         if (f.tipo === "url" && v && !u.url(v)) return "El enlace de “" + f.label + "” tiene que empezar con https://";
+        if (f.valida && v) { const m = f.valida(v); if (m) return m; }
         if (f.escribir) v = f.escribir(v);
         datos[f.k] = v === "" ? null : v;
       }
@@ -112,12 +125,12 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       campos: [
         { k: "titulo", label: "Título", req: true },
         { k: "fecha", label: "Fecha y hora", tipo: "datetime-local", req: true, leer: toLocalInput, escribir: (v) => v ? new Date(v).toISOString() : v },
-        { k: "modalidad", label: "Modalidad", def: "Virtual", opciones: ["Virtual", "Presencial · Zárate", "Presencial · Campana", "Presencial · Escobar", "Híbrida"] },
+        { k: "meet", label: "Link de Google Meet", tipo: "url", req: true, valida: esMeet, hint: "Los cursos son virtuales. Pegá el link de la reunión (https://meet.google.com/abc-defg-hij). Lo ven sólo los inscriptos." },
         { k: "costo", label: "Costo", def: "Sin costo" },
         { k: "encabezado", label: "Encabezado", tipo: "area", rows: 5, hint: "Texto de presentación del curso. Se ve en el formulario de inscripción y en el email." },
         { k: "imagen", label: "Imagen del curso", tipo: "imagen" }
       ],
-      fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · ${u.esc(e.modalidad || "")}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}${new Date(e.fecha) > new Date() ? (conVista.has(e.id) ? " · Vista previa lista" : " · Vista previa en preparación") : ""}${e.enviado ? " · Enviado por email el " + u.fecha(e.enviado, { day: "numeric", month: "short" }) : ""}</div>`,
+      fila: (e) => `<div class="t">${u.esc(e.titulo)}</div><div class="s">${u.fecha(e.fecha, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${u.hora(e.fecha)} h · Virtual${new Date(e.fecha) > new Date() && !e.meet ? ' · <span class="tag warn">Falta el link de Meet</span>' : ""}${new Date(e.fecha) < new Date() ? ' · <span class="tag">Ya pasó</span>' : ""}${new Date(e.fecha) > new Date() ? (conVista.has(e.id) ? " · Vista previa lista" : " · Vista previa en preparación") : ""}${e.enviado ? " · Enviado por email el " + u.fecha(e.enviado, { day: "numeric", month: "short" }) : ""}</div>`,
       acciones: (e) => `<button class="btn sm" data-acc="inscriptos" data-id="${e.id}">Inscriptos (${inscripciones.filter(i => i.evento_id === e.id).length})</button>${new Date(e.fecha) > new Date() ? `<button class="btn sm ghost" data-acc="prueba" data-id="${e.id}">Enviarme una prueba</button><button class="btn sm ghost" data-acc="enviar" data-id="${e.id}"><svg><use href="#i-mail"/></svg>Enviar por email</button><button class="btn sm ghost" data-acc="copiar" data-id="${e.id}">Copiar link</button>` : ""}`
     }
   };
@@ -187,8 +200,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const cuando = `${u.fecha(ev.fecha, { weekday: "long", day: "numeric", month: "long" })} a las ${u.hora(ev.fecha)} h`;
     const saludo = `Hola ${x.pila}`.trim() + ".";
     const texto = recordatorio
-      ? `${saludo}\n\nTe recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nDatos del curso: ${linkCurso(ev)}`
-      : `${saludo}\n\nTe invitamos a la capacitación *${ev.titulo}*, el ${cuando}${ev.modalidad ? ` (${ev.modalidad})` : ""}.\n\nInscribite acá: ${linkCurso(ev)}`;
+      ? `${saludo}\n\nTe recordamos que estás inscripto/a en la capacitación *${ev.titulo}*, el ${cuando}(virtual, por Google Meet).${ev.meet ? `\n\nLink de acceso: ${ev.meet}` : `\n\nDatos del curso: ${linkCurso(ev)}`}`
+      : `${saludo}\n\nTe invitamos a la capacitación *${ev.titulo}*, el ${cuando}(virtual, por Google Meet).\n\nInscribite acá: ${linkCurso(ev)}`;
     return `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(x.telefono)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">${recordatorio ? "Enviar recordatorio" : "Invitar por WhatsApp"}</a>`;
   };
   const datosInscripto = (i) => {
@@ -215,14 +228,9 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
         <div class="adm-acc">${waCurso(ev, x, false)}</div></li>`).join("")}</ul></div>` : ""}`;
   }
   function descargarCSV(ev) {
-    // Un valor que empieza con = + - @ podría ejecutarse como fórmula en la planilla: se neutraliza
-    const celda = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
     const filasCsv = [["Nombre", "Matrícula", "Partido", "Email", "Celular", "Comentario", "Fecha de inscripción"],
       ...inscripciones.filter(i => i.evento_id === ev.id).map(datosInscripto).map(x => [x.nombre, x.matricula, x.partido, x.email, x.telefono, x.comentario, u.fecha(x.creado)])];
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff" + filasCsv.map(f => f.map(celda).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = `inscriptos-curso-${ev.id}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    bajarCSV(`inscriptos-curso-${ev.id}.csv`, filasCsv);
   }
 
   // Contactos = registrados en el sitio (automáticos) + los cargados a mano: lo mismo que alimenta la agenda
@@ -230,7 +238,12 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
   const sinAcentos = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const nom = (p) => [p.nombre, p.apellido].filter(Boolean).join(" ") || "(sin nombre)";
   const whatsapp = (tel) => tel ? `<a class="btn sm wa" href="https://wa.me/${u.whatsapp(tel)}" target="_blank" rel="noopener">Contactar por WhatsApp</a>` : "";
-  let items = [];
+  let items = [], listaC = [];
+  // Exporta lo que se está viendo (con la búsqueda y los filtros aplicados)
+  function exportarContactos() {
+    bajarCSV(`contactos-${hoy()}.csv`, [["Nombre", "Origen", "Teléfono", "Email", "Matrícula", "Partido", "Etiqueta", "Notas"], ...listaC.map(x => x.fila)]);
+    toast(`Se exportaron ${listaC.length} contactos.`);
+  }
 
   async function vistaContactos() {
     const T = TABLAS.contactos;
@@ -240,6 +253,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     items = [
       ...perfiles.filter(p => p.estado !== "rechazado").map(p => ({
         orden: nom(p), tipo: "registrado", oculto: !!p.oculto_agenda, partido: p.partido || "",
+        fila: [nom(p), p.estado === "pendiente" ? "Pendiente de verificación" : p.oculto_agenda ? "Registrado (fuera de la agenda)" : "Registrado", p.telefono, p.email, p.matricula, p.partido, "", ""],
         texto: sinAcentos([nom(p), p.telefono, p.email, p.matricula, p.partido].join(" ")),
         html: `<li class="adm-row"><div class="adm-main">
           <div class="t">${u.esc(nom(p))} <span class="tag sand">${p.estado === "pendiente" ? "Pendiente de verificación" : "Registrado"}</span>${p.oculto_agenda ? ' <span class="tag warn">Fuera de la agenda</span>' : ""}</div>
@@ -249,6 +263,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
             : `<button class="btn sm ghost danger" data-acc="ocultar" data-id="${p.id}">Eliminar</button>`}</div></li>` })),
       ...filas.map(f => ({
         orden: f.nombre, tipo: "manual", oculto: false, partido: "",
+        fila: [f.nombre, "Agregado a mano", f.telefono, f.email, "", "", f.etiqueta, f.notas],
         texto: sinAcentos([f.nombre, f.telefono, f.email, f.etiqueta, f.notas].join(" ")),
         html: `<li class="adm-row"><div class="adm-main">${T.fila(f)}</div>
           <div class="adm-acc">${whatsapp(f.telefono)}<button class="btn sm ghost" data-acc="editar" data-id="${f.id}">Editar</button><button class="btn sm ghost danger" data-acc="borrar" data-id="${f.id}">Eliminar</button></div></li>` }))
@@ -256,7 +271,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const partidos = [...new Set(items.map(x => x.partido).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     if (!partidos.includes(filtroC.partido)) filtroC.partido = "";
     body.innerHTML = `
-      <div class="toolbar"><button class="btn sm" data-acc="nuevo">+ ${T.nuevo}</button></div>
+      <div class="toolbar"><button class="btn sm" data-acc="nuevo">+ ${T.nuevo}</button><button class="btn sm ghost" type="button" id="conExportar"><svg><use href="#i-download"/></svg><span></span></button></div>
       <div class="toolbar"><input class="input" id="conBuscar" type="search" placeholder="Buscar por nombre, teléfono, email o matrícula" aria-label="Buscar contacto" value="${u.esc(filtroC.texto)}">
         <select class="input con-partido" id="conPartido" aria-label="Filtrar por partido"><option value="">Todos los partidos</option>${partidos.map(x => `<option${x === filtroC.partido ? " selected" : ""}>${u.esc(x)}</option>`).join("")}</select></div>
       <div class="toolbar" id="conTipos"></div>
@@ -264,6 +279,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
       <p class="note">Los registrados en el sitio aparecen solos. “Eliminar” los saca de la agenda, pero su cuenta sigue activa.</p>`;
     $("#conBuscar").oninput = (e) => { filtroC.texto = e.target.value; pintarContactos(); };
     $("#conPartido").onchange = (e) => { filtroC.partido = e.target.value; pintarContactos(); };
+    $("#conExportar").onclick = exportarContactos;
     pintarContactos();
   }
 
@@ -273,6 +289,8 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     const base = items.filter(x => (!q || x.texto.includes(q)) && (!filtroC.partido || x.partido === filtroC.partido));
     $("#conTipos").innerHTML = Object.entries(grupos).map(([k, [l, f]]) => `<button class="chip" data-tipo="${k}" aria-pressed="${filtroC.tipo === k}">${l} <span class="muted">${base.filter(f).length}</span></button>`).join("");
     const lista = base.filter(grupos[filtroC.tipo][1]);
+    listaC = lista;
+    const bx = $("#conExportar"); if (bx) { bx.querySelector("span").textContent = `Exportar (${lista.length})`; bx.disabled = !lista.length; }
     $("#conLista").innerHTML = lista.map(x => x.html).join("") || `<li class="empty">${items.length ? "No hay coincidencias." : "Todavía no hay contactos."}</li>`;
   }
 
@@ -386,6 +404,7 @@ window.initAdmin = function ({ user, perfil, refrescar }) {
     if (acc === "nuevo" || acc === "editar") {
       const fila = acc === "editar" ? filas.find(f => String(f.id) === id) : null;
       return abrirForm(fila ? "Editar" : T.nuevo, T.campos, fila, async (datos) => {
+        if (tab === "eventos") datos.modalidad = "Virtual";
         const { error } = await A.guardar(tab, datos);
         if (error) return "No se pudo guardar: " + error.message;
         toast("Guardado."); await mostrar(); refrescar();

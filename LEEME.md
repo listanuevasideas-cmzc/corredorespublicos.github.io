@@ -53,3 +53,6 @@ Necesita tres secretos en Supabase → Edge Functions → Secrets: `SMTP_USER` (
 `SMTP_PASS` (contraseña de aplicación) y `AVISO_PARA` (quién recibe; varios separados por coma).
 
 Perfiles: **Administrador** (uno solo, lo impone la base: maneja todo), **Colaborador** (además de lo de un colegiado, ve la agenda de contactos y aprueba o rechaza registros pendientes; en la base es `ver_agenda`) y **Colegiado**.
+
+- **Cursos virtuales (06/12/2026):** todos son por Google Meet. Cada curso lleva su link de Meet (obligatorio al cargarlo; Administración → Capacitaciones → Editar). El colegiado lo ve en el detalle del curso cuando está inscripto, y el recordatorio por WhatsApp lo incluye.
+- **Exportar contactos:** Administración → Contactos → “Exportar (N)” baja un CSV con lo que se está viendo (respeta la búsqueda y los filtros).
